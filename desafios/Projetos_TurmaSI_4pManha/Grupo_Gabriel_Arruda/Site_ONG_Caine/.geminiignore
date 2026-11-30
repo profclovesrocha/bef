@@ -1,0 +1,33 @@
+# Ambientes virtuais Python
+venv/
+.venv/
+env/
+**/venv/
+**/.venv/
+
+# Dependencias Node / Front-end
+node_modules/
+**/node_modules/
+
+# Builds, caches e relatorios
+dist/
+build/
+.vercel/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+coverage/
+htmlcov/
+.coverage
+
+# Lockfiles extensos e segredos locais
+front/package-lock.json
+back/uv.lock
+uv.lock
+.env
+.env.*
+!.env.example

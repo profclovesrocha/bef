@@ -1,0 +1,17 @@
+.env
+.env.*
+.vercel
+.git
+.github
+.agents
+.geminiignore
+.gitleaksignore
+docs
+scripts
+postman
+docker-compose.yml
+back/.venv
+back/tests
+back/Dockerfile
+back/*.db
+front/node_modules

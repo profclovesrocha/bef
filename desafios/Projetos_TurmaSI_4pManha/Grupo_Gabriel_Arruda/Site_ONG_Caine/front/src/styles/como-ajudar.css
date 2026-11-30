@@ -1,0 +1,445 @@
+/* ---------- Hero ---------- */
+
+.ca-hero {
+  background: linear-gradient(135deg, #f4f8ff 0%, #e6eefc 100%);
+  padding: clamp(48px, 6vw, 80px) 0 clamp(48px, 5vw, 72px);
+  min-height: 460px;
+  display: flex;
+  align-items: center;
+}
+
+.ca-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.ca-hero__eyebrow::before {
+  content: '';
+  width: 68px;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--red);
+}
+
+.ca-hero__eyebrow .eyebrow {
+  font-size: 0.7rem;
+  color: var(--blue);
+}
+
+.ca-hero__title {
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+
+.ca-hero__subtitle {
+  margin-top: 26px;
+  max-width: 440px;
+  font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--blue);
+}
+
+.ca-hero__text {
+  margin-top: 28px;
+  max-width: 560px;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.ca-hero .btn {
+  margin-top: 40px;
+}
+
+/* ---------- Formas de contribuir ---------- */
+
+.ca-ways {
+  padding: clamp(48px, 5vw, 72px) 0 clamp(56px, 6vw, 90px);
+  text-align: center;
+  scroll-margin-top: 88px;
+}
+
+.ca-section-title {
+  margin-top: 16px;
+  font-size: clamp(1.6rem, 2.6vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+}
+
+.ca-section-subtitle {
+  margin-top: 14px;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.ca-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(20px, 2.8vw, 40px);
+  margin-top: 56px;
+  text-align: left;
+}
+
+.ca-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(28px, 3.2vw, 44px);
+  border-radius: 28px;
+}
+
+.ca-card--food {
+  background: var(--pink-soft);
+}
+
+.ca-card--money {
+  background: var(--blue-soft);
+}
+
+.ca-card__number {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.ca-card--food .ca-card__number {
+  color: var(--red-dark);
+}
+
+.ca-card--money .ca-card__number {
+  color: var(--blue);
+}
+
+.ca-card__title {
+  margin-top: 28px;
+  font-size: clamp(1.4rem, 2vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--navy);
+}
+
+.ca-card__text {
+  margin-top: 16px;
+  max-width: 420px;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.ca-card__label {
+  margin-top: 44px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.ca-card--food .ca-card__label {
+  color: var(--red-dark);
+}
+
+.ca-card--money .ca-card__label {
+  color: var(--blue);
+}
+
+.ca-card__hint {
+  margin-top: 10px;
+  max-width: 400px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.ca-card .btn {
+  margin-top: 28px;
+}
+
+/* ---------- Como fazer sua doação ---------- */
+
+.ca-steps {
+  background: var(--bg-soft);
+  padding: clamp(48px, 5vw, 72px) 0 clamp(40px, 4vw, 56px);
+}
+
+.ca-steps__head {
+  text-align: center;
+}
+
+.ca-steps__list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin-top: 64px;
+}
+
+.ca-step__number {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--red);
+}
+
+.ca-step__title {
+  margin-top: 22px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.ca-step__text {
+  margin-top: 12px;
+  max-width: 300px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.ca-steps__note {
+  margin-top: 56px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Chamada para ação ---------- */
+
+.ca-cta {
+  background: linear-gradient(120deg, #0d3270 0%, #0b2a5b 55%, #071d44 100%);
+  color: var(--white);
+  padding: clamp(40px, 4.5vw, 64px) 0;
+}
+
+.ca-cta__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.ca-cta__title {
+  font-size: clamp(1.6rem, 2.8vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ca-cta__text {
+  margin-top: 16px;
+  max-width: 600px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #d5e0f3;
+}
+
+.ca-cta .btn {
+  flex: none;
+  min-width: 280px;
+}
+
+/* ---------- Responsivo ---------- */
+
+@media (max-width: 900px) {
+  .ca-hero {
+    min-height: 0;
+  }
+
+  .ca-cards {
+    grid-template-columns: 1fr;
+    margin-top: 40px;
+  }
+
+  .ca-steps__list {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    margin-top: 40px;
+  }
+
+  .ca-step__text {
+    max-width: none;
+  }
+
+  .ca-cta__inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .ca-hero__eyebrow {
+    margin-bottom: 28px;
+    gap: 16px;
+  }
+
+  .ca-hero__eyebrow::before {
+    width: 48px;
+  }
+
+  .ca-hero .btn,
+  .ca-card .btn,
+  .ca-cta .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ca-card__label {
+    margin-top: 32px;
+  }
+
+  .ca-steps__note {
+    text-align: left;
+    margin-top: 40px;
+  }
+}
+
+
+/* ---------- Doação Pix ---------- */
+
+.ca-pix {
+  padding: clamp(40px, 5vw, 72px) 0;
+  background: #ffffff;
+  scroll-margin-top: 88px;
+}
+
+.ca-pix__box {
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: clamp(24px, 4vw, 48px);
+  background: var(--bg-soft);
+}
+
+.ca-pix__head {
+  max-width: 640px;
+}
+
+.ca-pix__form {
+  margin-top: 28px;
+  display: grid;
+  gap: 20px;
+}
+
+.ca-pix__presets {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.ca-pix__presets legend {
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 12px;
+}
+
+.ca-pix__preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ca-pix__chip {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 2px solid var(--blue);
+  background: #fff;
+  color: var(--navy);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ca-pix__chip.is-selected {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.ca-pix__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.ca-pix__fields label,
+.ca-pix__copy label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.ca-pix__fields input,
+.ca-pix__copy textarea {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #c9d5e8;
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: #fff;
+  color: var(--text);
+}
+
+.ca-pix__error {
+  color: var(--red-dark);
+  font-weight: 700;
+}
+
+.ca-pix__result {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.ca-pix__qr {
+  padding: 16px;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  max-width: 100%;
+}
+
+.ca-pix__qr svg,
+.ca-pix__qr img {
+  width: min(200px, 100%);
+  height: auto;
+  margin-inline: auto;
+}
+
+.ca-pix__copy {
+  display: grid;
+  gap: 12px;
+}
+
+.ca-pix__status {
+  color: var(--navy);
+}
+
+@media (max-width: 720px) {
+  .ca-pix__result {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+}
+
+@media (max-width: 420px) {
+  .ca-pix__box {
+    padding: 18px 14px;
+    border-radius: 20px;
+  }
+
+  .ca-pix__fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-pix__chip {
+    transition: none;
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "info": {
+    "name": "ONG CAINE API v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Contrato HTTP oficial da API da ONG CAINE (FastAPI + Stripe Pix)."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/health"
+      }
+    },
+    {
+      "name": "Org Info",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/org/info"
+      }
+    },
+    {
+      "name": "Create Pix Donation",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount_cents\": 5000,\n  \"donor_name\": \"Doador Exemplo\",\n  \"donor_email\": \"doador@example.org\",\n  \"donor_cpf\": \"52998224725\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/donations/pix"
+      }
+    },
+    {
+      "name": "Get Donation Status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/donations/{{donationId}}/status"
+      }
+    },
+    {
+      "name": "Submit Contact (LGPD)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"alimentos\",\n  \"sender_name\": \"Maria Silva\",\n  \"sender_contact\": \"maria@example.org\",\n  \"message\": \"Gostaria de agendar a entrega de cestas basicas.\",\n  \"lgpd_consent\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/contact"
+      }
+    },
+    {
+      "name": "Transparency Summary",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/transparency/summary"
+      }
+    },
+    {
+      "name": "Admin List Messages",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/admin/messages"
+      }
+    },
+    {
+      "name": "Admin List Donations",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/admin/donations"
+      }
+    }
+  ]
+}

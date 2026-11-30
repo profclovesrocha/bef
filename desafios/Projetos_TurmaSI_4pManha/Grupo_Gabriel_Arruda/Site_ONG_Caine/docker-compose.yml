@@ -1,0 +1,60 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ongcaine}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ongcaine_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-ong_caine}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ongcaine} -d ${POSTGRES_DB:-ong_caine}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./back
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-*}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-ongcaine}:${POSTGRES_PASSWORD:-ongcaine_local_dev}@db:5432/${POSTGRES_DB:-ong_caine}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-stripe}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      PIX_KEY: ${PIX_KEY:-}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-change-me-local-admin-key}
+      PII_HASH_SALT: ${PII_HASH_SALT:-change-me-local-hash-salt-1234}
+      ORG_WHATSAPP_DIGITS: ${ORG_WHATSAPP_DIGITS:-}
+      ORG_FACEBOOK_URL: ${ORG_FACEBOOK_URL:-}
+      ORG_PUBLIC_EMAIL: ${ORG_PUBLIC_EMAIL:-}
+      ORG_PUBLIC_PHONE: ${ORG_PUBLIC_PHONE:-}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  pg_data:

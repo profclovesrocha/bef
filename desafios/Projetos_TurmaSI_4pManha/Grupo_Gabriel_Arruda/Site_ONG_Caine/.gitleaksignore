@@ -1,0 +1,5 @@
+# Synthetic test-only placeholder fingerprints from pre-fix commit 5914122
+59141221367f2c569ccfe76d62bad82736709d0a:back/tests/security/test_hardening.py:generic-api-key:16
+59141221367f2c569ccfe76d62bad82736709d0a:back/tests/security/test_hardening.py:generic-api-key:27
+59141221367f2c569ccfe76d62bad82736709d0a:back/tests/security/test_hardening.py:stripe-access-token:15
+59141221367f2c569ccfe76d62bad82736709d0a:back/tests/security/test_hardening.py:stripe-access-token:26

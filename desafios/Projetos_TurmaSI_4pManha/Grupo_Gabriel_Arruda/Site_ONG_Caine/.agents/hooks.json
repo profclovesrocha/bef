@@ -1,0 +1,48 @@
+{
+  "ong-caine-session-bootstrap": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ../scripts/ai_hooks/session_bootstrap.py",
+        "timeout": 5
+      }
+    ]
+  },
+  "ong-caine-pre-tool-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ../scripts/ai_hooks/pre_tool_guard.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "ong-caine-post-edit-lint": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ../scripts/ai_hooks/post_edit_lint.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "ong-caine-stop-gate": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ../scripts/ai_hooks/stop_gate.py",
+        "timeout": 5
+      }
+    ]
+  }
+}

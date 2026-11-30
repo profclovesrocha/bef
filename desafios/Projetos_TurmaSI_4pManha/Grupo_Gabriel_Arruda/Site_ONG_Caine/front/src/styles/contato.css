@@ -1,0 +1,295 @@
+/* ---------- Hero ---------- */
+
+.ct-hero {
+  background: linear-gradient(120deg, #163774 0%, #5c2b56 48%, #b4182b 100%);
+  color: var(--white);
+  text-align: center;
+  padding: clamp(40px, 5vw, 64px) 0 clamp(40px, 5vw, 64px);
+}
+
+.ct-hero__bar {
+  display: block;
+  width: 72px;
+  height: 4px;
+  margin: 0 auto 18px;
+  border-radius: 4px;
+  background: #ff4756;
+}
+
+.ct-hero__eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ct-hero__title {
+  margin-top: 18px;
+  font-size: clamp(2.2rem, 4vw, 3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.ct-hero__text {
+  margin: 28px auto 0;
+  max-width: 520px;
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.ct-hero__note {
+  margin-top: 34px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---------- Canais ---------- */
+
+.ct-channels {
+  padding: clamp(40px, 4vw, 56px) 0 clamp(48px, 5vw, 72px);
+  text-align: center;
+}
+
+.ct-channels__title {
+  margin-top: 18px;
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+}
+
+.ct-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 2vw, 28px);
+  margin-top: 40px;
+  text-align: left;
+}
+
+.social-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 2.4vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  background: var(--white);
+}
+
+.social-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--blue-soft);
+}
+
+.social-card__title {
+  margin-top: 28px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.social-card__text {
+  margin-top: 12px;
+  max-width: 280px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.social-card .btn {
+  margin-top: auto;
+}
+
+.social-card__text {
+  margin-bottom: 32px;
+}
+
+/* ---------- Como podemos ajudar ---------- */
+
+.ct-help {
+  background: var(--bg-soft);
+  padding: clamp(48px, 5vw, 72px) 0 clamp(48px, 5vw, 72px);
+}
+
+.ct-help__inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+
+.ct-help__eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ct-help__title {
+  margin-top: 14px;
+  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+
+.ct-help__text {
+  margin-top: 24px;
+  max-width: 400px;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.ct-help__location {
+  margin-top: 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.ct-topics li {
+  padding: 22px 0;
+  border-top: 1px solid var(--border);
+}
+
+.ct-topics li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ct-topics li:last-child {
+  padding-bottom: 0;
+}
+
+.ct-topic__title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.ct-topic__text {
+  margin-top: 10px;
+  max-width: 420px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* ---------- Responsivo ---------- */
+
+@media (max-width: 900px) {
+  .ct-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .social-card__text {
+    max-width: none;
+  }
+
+  .ct-help__inner {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .ct-help__text,
+  .ct-topic__text {
+    max-width: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .ct-hero__note {
+    margin-top: 24px;
+  }
+}
+
+
+/* ---------- Formulário de Contato (LGPD) ---------- */
+
+.ct-form-section {
+  padding: clamp(40px, 5vw, 72px) 0;
+  background: var(--bg-soft);
+}
+
+.ct-form-card {
+  max-width: 720px;
+  margin-inline: auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: clamp(24px, 4vw, 44px);
+}
+
+.ct-form {
+  margin-top: 24px;
+  display: grid;
+  gap: 18px;
+}
+
+.ct-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.ct-form input,
+.ct-form select,
+.ct-form textarea {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #c9d5e8;
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: #fff;
+  color: var(--text);
+}
+
+.ct-form .ct-consent {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 0;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.social-card__soon {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.ct-form .ct-consent input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.ct-feedback {
+  font-weight: 700;
+}
+
+.ct-feedback--error {
+  color: var(--red-dark);
+}
+
+.ct-feedback--ok {
+  color: var(--navy);
+}

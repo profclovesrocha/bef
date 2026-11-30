@@ -1,0 +1,145 @@
+/* Estilos compartilhados para páginas institucionais, Transparência e Equipe */
+
+.pg-hero {
+  background: linear-gradient(135deg, #f4f8ff 0%, #e6eefc 100%);
+  padding: clamp(44px, 6vw, 76px) 0;
+}
+
+.pg-title {
+  margin-top: 16px;
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+
+.pg-lead {
+  margin-top: 20px;
+  max-width: 680px;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.pg-section {
+  padding: clamp(44px, 5vw, 72px) 0;
+}
+
+.pg-section--soft {
+  background: var(--bg-soft);
+}
+
+.pg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.pg-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: clamp(22px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pg-card--soft {
+  background: var(--blue-soft);
+  border-color: transparent;
+}
+
+.pg-card h2,
+.pg-card h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.pg-card p {
+  line-height: 1.65;
+  font-size: 0.96rem;
+}
+
+.pg-metric {
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.pg-actions {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.pg-table-wrap {
+  margin-top: 20px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.pg-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.pg-table th,
+.pg-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pg-table th {
+  background: var(--bg-soft);
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.pg-admin-form {
+  max-width: 480px;
+  margin-top: 24px;
+  display: grid;
+  gap: 14px;
+}
+
+.pg-admin-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.pg-admin-form input {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #c9d5e8;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.pg-alert {
+  margin-top: 16px;
+  font-weight: 700;
+  color: var(--red-dark);
+}
+
+@media (max-width: 600px) {
+  .pg-actions .btn {
+    width: 100%;
+  }
+
+  .pg-grid {
+    grid-template-columns: 1fr;
+  }
+}
