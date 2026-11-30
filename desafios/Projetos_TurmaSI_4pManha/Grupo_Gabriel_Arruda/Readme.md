@@ -18,5 +18,5 @@ repositorio: https://github.com/GabrielCaricchio/ONG\_Caine
 
 
 
-!\[Site Ong Caine](qrcode\_sitenavercel.png)
+!\[Site Ong Caine](./qrcode\_sitenavercel.png)
 
