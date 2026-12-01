@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    container_name: notecore-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - SPRING_PROFILES_ACTIVE=default
+      - JWT_SECRET=notecore-super-secret-key-for-development-only-32chars
+    volumes:
+      - ./data:/app/data
+
+  mysql:
+    image: mysql:8.0
+    container_name: notecore-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: notecore
+      MYSQL_USER: notecore
+      MYSQL_PASSWORD: notecore123
+    ports:
+      - "3306:3306"
+    volumes:
+      - notecore-mysql-data:/var/lib/mysql
+      - ./database/01-create-database.sql:/docker-entrypoint-initdb.d/01-create-database.sql:ro
+      - ./database/02-schema.sql:/docker-entrypoint-initdb.d/02-schema.sql:ro
+      - ./database/03-seed-data.sql:/docker-entrypoint-initdb.d/03-seed-data.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "notecore", "-pnotecore123"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  notecore-mysql-data:
