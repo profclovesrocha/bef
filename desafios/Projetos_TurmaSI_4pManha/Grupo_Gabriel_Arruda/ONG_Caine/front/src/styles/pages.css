@@ -137,6 +137,185 @@
   color: var(--alert-text);
 }
 
+.pg-empty {
+  margin-top: 24px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pg-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pg-date {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pg-pub-img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+
+.pg-pub-summary {
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.pg-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+}
+
+.pg-badge--ok {
+  background: var(--blue-soft);
+  color: var(--success-text);
+}
+
+.pg-badge--warn {
+  background: var(--pink-soft);
+  color: var(--alert-text);
+}
+
+.pg-badge--muted {
+  background: var(--surface-alt);
+  color: var(--text-muted);
+}
+
+.pg-inline-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn--sm {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 0.85rem;
+}
+
+.pg-admin-panel {
+  margin-top: 36px;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface-alt);
+}
+
+.pg-admin-panel h2 {
+  color: var(--heading);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.pg-admin-form--wide {
+  max-width: 780px;
+}
+
+.pg-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.pg-admin-form select,
+.pg-admin-form textarea {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-input);
+  background: var(--surface-input);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.pg-checkbox {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px !important;
+  cursor: pointer;
+}
+
+.pg-checkbox input {
+  width: 18px;
+  height: 18px;
+}
+
+.pg-status-banner {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.92rem;
+}
+
+.pg-status-banner--warn {
+  background: var(--pink-soft);
+  color: var(--alert-text);
+}
+
+.pg-status-banner--ok {
+  background: var(--blue-soft);
+  color: var(--heading);
+}
+
+.pg-status-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pg-tabs {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 10px;
+}
+
+.pg-tab {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--heading);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pg-tab[aria-selected='true'] {
+  background: var(--btn-navy-bg);
+  border-color: var(--btn-navy-bg);
+  color: var(--white);
+}
+
+.pg-tabpanel {
+  margin-top: 20px;
+}
+
 @media (max-width: 600px) {
   .pg-actions .btn {
     width: 100%;

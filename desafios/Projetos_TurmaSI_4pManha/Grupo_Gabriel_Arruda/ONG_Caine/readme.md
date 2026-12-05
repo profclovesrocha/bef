@@ -11,15 +11,14 @@
 ![Python 3.14](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
 ![Pydantic v2](https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-async-D71F00?logo=sqlalchemy&logoColor=white)
+![Firebase Firestore](https://img.shields.io/badge/Firebase-Firestore-FFCA28?logo=firebase&logoColor=black)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)
-![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-testes-6E9F18?logo=vitest&logoColor=white)
 ![Pytest](https://img.shields.io/badge/pytest-testes-0A9EDC?logo=pytest&logoColor=white)
-![Stripe Pix](https://img.shields.io/badge/Stripe-Pix-635BFF?logo=stripe&logoColor=white)
+![Asaas Pix](https://img.shields.io/badge/Asaas-Pix-0030B9?logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-Deploy-000000?logo=vercel&logoColor=white)
 ![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)
 
@@ -69,32 +68,32 @@ flowchart LR
 
 ### Back-end
 
-`back/app/` contém a API FastAPI (Python 3.14), validadores Pydantic v2, persistência assíncrona com SQLAlchemy e adaptadores Pix. O entrypoint `api/index.py` exporta `app` no nível superior para execução serverless nativa na Vercel.
+`back/app/` contém a API FastAPI (Python 3.14), validadores Pydantic v2, persistência assíncrona com **Firebase Cloud Firestore** (`google-cloud-firestore`) e adaptadores Pix. O entrypoint `api/index.py` exporta `app` no nível superior para execução serverless nativa na Vercel.
 
 ```mermaid
 flowchart LR
     cliente["Vite, Nginx ou Vercel"] --> app["main.py<br/>create_app + fallback degradado 503"]
     app --> middleware["Middlewares<br/>CORS, TrustedHost, rate limit, tamanho e headers OWASP"]
-    middleware --> routers["api/v1/<br/>health, donations, contact, org,<br/>transparency, admin e webhooks"]
+    middleware --> routers["api/v1/<br/>health, donations, contact, org,<br/>transparency, admin, projects, publications e webhooks"]
     routers --> schemas["Pydantic v2<br/>validação de entrada e CPF"]
-    routers --> dbsession["db/session.py<br/>DatabaseManager e AsyncSession"]
-    dbsession --> models["db/models.py<br/>Donation, WebhookEvent, ContactMessage"]
-    models --> database["PostgreSQL 17 (Compose / URL asyncpg)<br/>ou SQLite (/tmp na Vercel sem DATABASE_URL)"]
+    routers --> repo["db/repository.py<br/>FirestoreRepository (AsyncClient)"]
+    repo --> models["db/models.py<br/>DonationRecord, WebhookEventRecord, ContactMessageRecord, ProjectRecord, PublicationRecord"]
+    models --> database["Firebase Cloud Firestore (Standard Edition)<br/>autenticado via Service Account na Vercel"]
     routers --> factory["providers/factory.py<br/>seleciona PaymentGateway"]
-    factory -->|STRIPE_SECRET_KEY| stripeProvider["StripePixProvider<br/>Pix BRL e verificação HMAC"]
+    factory -->|ASAAS_API_KEY| asaasProvider["AsaasPixProvider<br/>Pix BRL e token webhook"]
     factory -->|static_pix ou fallback PIX_KEY| brcode["StaticPixBrCodeProvider<br/>EMV BR Code CRC-16"]
-    stripeProvider --> stripeApi["API Stripe"]
-    stripeApi -->|POST /webhooks/stripe<br/>Stripe-Signature| middleware
+    asaasProvider --> asaasApi["API Asaas v3"]
+    asaasApi -->|POST /webhooks/asaas<br/>asaas-access-token| middleware
 ```
 
 | Parte do back-end | Responsabilidade |
 | --- | --- |
 | `api/index.py` e `app/main.py` | Exportam a instância ASGI `app`, configuram ciclo de vida, middlewares e fallback `503` diagnosticável na Vercel em caso de configuração inválida |
-| `core/config.py` | Carrega e sanitiza variáveis de ambiente (remove aspas/espaços, normaliza `postgres://`/`sslmode` para `postgresql+asyncpg://`) e valida segredos obrigatórios em `APP_ENV=production` |
+| `core/config.py` | Carrega e sanitiza variáveis de ambiente (remove aspas/espaços, decodifica `FIREBASE_SERVICE_ACCOUNT_JSON` em JSON ou Base64) e valida credenciais/segredos obrigatórios em `APP_ENV=production` |
 | `core/security.py` e `core/logging.py` | Validam CPF (MOD-11), geram hash HMAC-SHA256 (`hash_pii`) e mascaramento LGPD, aplicam rate limit (`60/minute`), limite de payload (64 KiB), headers OWASP e redação automática de CPF/e-mail/segredos nos logs |
-| `api/v1/` | Endpoints de saúde, doações Pix, webhooks Stripe, contato LGPD, canais públicos, transparência agregada e administração |
-| `db/session.py` e `db/models.py` | Gerenciam sessões SQLAlchemy async e tabelas `donations`, `webhook_events` e `contact_messages` (schema criado via `Base.metadata.create_all`) |
-| `providers/factory.py` e `payment_port.py` | Selecionam `StripePixProvider` ou `StaticPixBrCodeProvider` com fallback automático para `PIX_KEY` quando `STRIPE_SECRET_KEY` estiver ausente ou falhar (`StripeError`) |
+| `api/v1/` | Endpoints de saúde, doações Pix, webhooks Asaas, contato LGPD, canais públicos, projetos, publicações, transparência agregada e administração |
+| `db/repository.py`, `db/models.py` e `db/memory_repository.py` | Gerenciam coleções Cloud Firestore (`donations`, `webhook_events`, `contact_messages`, `projects`, `publications`, `system_state`) com seed idempotente e repositório em memória exclusivo para testes (`APP_ENV=test`) |
+| `providers/factory.py` e `payment_port.py` | Selecionam `AsaasPixProvider` ou `StaticPixBrCodeProvider` com fallback automático para `PIX_KEY` quando `ASAAS_API_KEY` estiver ausente ou falhar (`AsaasApiError`) |
 
 ### API principal
 
@@ -103,7 +102,7 @@ flowchart LR
 | `GET /api/v1/health` | Verificação de saúde da API (`200` quando operacional; `503` na Vercel se falhar validação de variáveis de produção) |
 | `POST /api/v1/donations/pix` | Criação de doação Pix em BRL; aceita `Idempotency-Key` e retorna QR/EMV |
 | `GET /api/v1/donations/{id}/status` | Consulta do estado da doação (`pending`, `succeeded`, `failed`, `expired`) |
-| `POST /api/v1/webhooks/stripe` | Recepção de eventos Stripe assinados (`Stripe-Signature`) com deduplicação idempotente |
+| `POST /api/v1/webhooks/asaas` | Recepção de eventos Asaas autenticados (`asaas-access-token`) com deduplicação idempotente |
 | `POST /api/v1/contact` | Registro de mensagem de contato/alimentos com consentimento LGPD obrigatório |
 | `GET /api/v1/org/info` | Informações institucionais, canais públicos e provedor configurado |
 | `GET /api/v1/transparency/summary` | Totais agregados (quantidade e centavos) das doações com status `succeeded` |
@@ -121,7 +120,7 @@ flowchart LR
 | Acessibilidade visual | Alternância entre **modo claro e modo escuro** (WCAG AA) e controle de **tamanho da fonte** (`85%`, `100%`, `115%`, `130%`) persistidos localmente |
 | Multi-idioma (`i18n`) | Troca instantânea entre **Português (Brasil)**, **Inglês** e **Espanhol**, atualizando `html[lang]`, títulos e textos |
 | Doação Pix | Seleção de valor (`R$ 20`, `R$ 50`, `R$ 100` ou outro valor), máscara visual de CPF (`000.000.000-00`, máx. 11 dígitos), validação MOD-11, QR Code SVG/imagem e Código Copia e Cola |
-| Acompanhamento Pix | Polling automático a cada 5s para cobranças `stripe` e confirmação manual via painel para cobranças `static_pix` |
+| Acompanhamento Pix | Polling automático a cada 5s para cobranças `asaas` e confirmação manual via painel para cobranças `static_pix` |
 | Contato LGPD | Formulário categorizado (`alimentos`, `voluntariado`, `duvidas`) com aceite obrigatório + links diretos para Instagram, WhatsApp (`+55 81 98322-3220`) e Facebook |
 | Transparência | Exibe contagem e valor total arrecadado considerando apenas doações confirmadas (`succeeded`), sem expor dados pessoais |
 | Área da equipe (`#/equipe`) | Acesso via `X-Admin-Key` (`ADMIN_API_KEY`) para consultar mensagens, visualizar doações mascaradas e confirmar Pix estáticos |
@@ -133,8 +132,8 @@ flowchart LR
 | ID | Requisito | Evidência no código |
 | --- | --- | --- |
 | RF-01 | Apresentar páginas institucionais acessíveis e multi-idioma (`pt-BR`, `en`, `es`) | `front/src/App.jsx`, `front/src/i18n/translations.js`, `front/src/pages/` |
-| RF-02 | Gerar cobrança Pix em BRL com validação de CPF e fallback configurável | `POST /api/v1/donations/pix`, `StripePixProvider`, `StaticPixBrCodeProvider` |
-| RF-03 | Consultar status da doação e processar webhooks Stripe idempotentes | `GET /api/v1/donations/{id}/status`, `POST /api/v1/webhooks/stripe` |
+| RF-02 | Gerar cobrança Pix em BRL com validação de CPF e fallback configurável | `POST /api/v1/donations/pix`, `AsaasPixProvider`, `StaticPixBrCodeProvider` |
+| RF-03 | Consultar status da doação e processar webhooks Asaas idempotentes | `GET /api/v1/donations/{id}/status`, `POST /api/v1/webhooks/asaas` |
 | RF-04 | Receber mensagens de contato/doação de alimentos com aceite LGPD | `POST /api/v1/contact`, `CreateContactRequest` |
 | RF-05 | Expor resumo agregado de transparência e canais públicos oficiais | `GET /api/v1/transparency/summary`, `GET /api/v1/org/info` |
 | RF-06 | Permitir gestão restrita à equipe para mensagens e confirmação de Pix estático | Rotas `/api/v1/admin/*` protegidas por `X-Admin-Key` |
@@ -151,11 +150,11 @@ flowchart LR
 | --- | --- | --- |
 | Páginas, tema escuro, i18n (`pt-BR`/`en`/`es`) e escala de fonte | Implementado | Validados por testes Vitest, Axe-core e inspeção E2E em `320px` e `1280px` |
 | Canais oficiais (Instagram, WhatsApp, Facebook) | Implementado | Links oficiais configurados por padrão no front e back, sem e-mail de contato público |
-| Doação Pix (EMV BR Code estático + máscara CPF) | Implementado | Operacional via `PIX_KEY`; fallback automático quando `STRIPE_SECRET_KEY` está ausente ou falha |
-| Stripe Pix + Webhook assinado | Parcial / depende da conta Stripe | Código e testes com mocks prontos; cobrança real depende de conta Stripe Brasil com Pix habilitado e `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` na Vercel |
+| Doação Pix (EMV BR Code estático + máscara CPF) | Implementado | Operacional via `PIX_KEY`; fallback automático quando `ASAAS_API_KEY` está ausente ou falha |
+| Asaas Pix + Webhook autenticado | Implementado | Cobrança Pix dinâmica via Asaas API v3 (`POST /v3/payments` + `/pixQrCode`) e webhook `POST /api/v1/webhooks/asaas` |
 | Painel da equipe e Transparência | Implementado | Requer `ADMIN_API_KEY` (≥ 16 caracteres em produção) e banco persistente |
-| Persistência na Vercel | Parcial | Sem `DATABASE_URL` PostgreSQL na Vercel, usa `/tmp/ong_caine.db` (efêmero entre execuções serverless) |
-| Recibo por e-mail / expiração automática / Alembic | Não implementado | Constam como próximos passos de evolução |
+| Persistência na Vercel | Implementado | Conectado ao Firebase Cloud Firestore (`(default)`) via `FIREBASE_SERVICE_ACCOUNT_JSON` (sem banco local nem `/tmp` efêmero) |
+| Recibo por e-mail / expiração automática | Não implementado | Constam como próximos passos de evolução |
 
 ---
 
@@ -173,14 +172,16 @@ flowchart LR
 | `ALLOWED_ORIGINS` | `https://ongcaine.vercel.app` | Sim |
 | `ADMIN_API_KEY` | Chave secreta aleatória com **≥ 16 caracteres** | Sim |
 | `PII_HASH_SALT` | Salt aleatório com **≥ 16 caracteres** | Sim |
-| `PAYMENT_PROVIDER` | `stripe` ou `static_pix` | Sim |
+| `PAYMENT_PROVIDER` | `asaas` ou `static_pix` | Sim |
 | `PIX_KEY` | Chave Pix oficial da ONG (usada no `static_pix` e como fallback) | Sim para `static_pix`/fallback |
-| `STRIPE_SECRET_KEY` | `sk_live_...` ou `sk_test_...` | Sim para modo `stripe` sem fallback |
-| `STRIPE_WEBHOOK_SECRET` | `whsec_...` do endpoint `https://ongcaine.vercel.app/api/v1/webhooks/stripe` | Sim para modo `stripe` sem fallback |
-| `DATABASE_URL` | `postgresql+asyncpg://USUARIO:SENHA@HOST:5432/BANCO?ssl=require` | Recomendada (evita `/tmp` efêmero) |
+| `ASAAS_API_KEY` | `$aact_prod_...` ou `$aact_hmlg_...` | Sim para modo `asaas` sem fallback |
+| `ASAAS_WEBHOOK_TOKEN` | Token secreto (`authToken`) do endpoint `https://ongcaine.vercel.app/api/v1/webhooks/asaas` | Sim para modo `asaas` sem fallback |
+| `FIREBASE_PROJECT_ID` | `seu-projeto-firebase` | Sim |
+| `FIREBASE_DATABASE_ID` | `(default)` | Opcional (`(default)` por padrão) |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | JSON completo ou Base64 da Service Account Firebase (tipo Secret) | Sim |
 
-> **Eventos do webhook Stripe:** configure `https://ongcaine.vercel.app/api/v1/webhooks/stripe` com `payment_intent.succeeded`, `payment_intent.payment_failed` e `payment_intent.canceled`.
-> **Banco Docker vs. Vercel:** o PostgreSQL do `docker-compose.yml` (`db:5432`) é local. Para persistência na Vercel, use um PostgreSQL gerenciado acessível pela internet (ex.: Neon Postgres) no formato `postgresql+asyncpg://...?ssl=require`.
+> **Eventos do webhook Asaas:** configure `https://ongcaine.vercel.app/api/v1/webhooks/asaas` com `PAYMENT_RECEIVED`, `PAYMENT_CONFIRMED`, `PAYMENT_OVERDUE`, `PAYMENT_DELETED` e `PAYMENT_REFUNDED`.
+> **Banco Cloud Firestore + Vercel:** toda persistência fica no **Firebase Cloud Firestore** (`firestore.rules` com bloqueio direto de clientes e `firestore.indexes.json` para consultas compostas). O FastAPI na Vercel comunica-se com o Firestore via Service Account (`roles/datastore.user`).
 
 ---
 
@@ -189,8 +190,9 @@ flowchart LR
 | Arquivo / suíte | Cobertura atual |
 | --- | --- |
 | `back/tests/unit/test_security_and_logging.py` | Normalização/rejeição de CPF, redação de CPF/e-mail/segredos em logs e HMAC/mascaramento |
-| `back/tests/unit/test_pix_providers.py` | Estrutura EMV e CRC-16 do BR Code, exigência de `PIX_KEY` e parâmetros Stripe Pix/BRL |
-| `back/tests/unit/test_config_and_entrypoint.py` | Sanitização de aspas/espaços, normalização de `DATABASE_URL` (`asyncpg`), export AST de `api/index.py` e boot degradado `503` |
+| `back/tests/unit/test_pix_providers.py` | Estrutura EMV e CRC-16 do BR Code, exigência de `PIX_KEY` e integração Asaas Pix v3 |
+| `back/tests/unit/test_config_and_entrypoint.py` | Sanitização de aspas/espaços, validação de produção Firebase, export AST de `api/index.py` e boot degradado `503` |
+| `back/tests/unit/test_firestore_repository.py` | Parsing JSON/Base64 de Service Account, idempotência de webhooks, CRUD e agregações no `FirestoreRepository` e `InMemoryRepository` |
 | `back/tests/integration/test_health.py` | Resposta de healthcheck, headers OWASP e rejeição de origem CORS não permitida |
 | `back/tests/integration/test_donations_and_webhooks.py` | Limites de valor/CPF, criação Pix, fallback `PIX_KEY`/`503`, status, assinatura inválida e idempotência de webhook |
 | `back/tests/integration/test_contact_org_transparency.py` | Consentimento LGPD obrigatório, canais oficiais em `/api/v1/org/info` e resumo agregado sem dados pessoais |
@@ -208,7 +210,7 @@ flowchart LR
 
 ## Executar localmente
 
-Requer **Python 3.14**, **`uv`**, **Node.js 24** e **npm**. O back-end usa SQLite por padrão localmente. Se precisar personalizar variáveis, crie `back/.env` a partir de `back/.env.example` (nunca versione segredos).
+Requer **Python 3.14**, **`uv`**, **Node.js 24** e **npm**. O back-end conecta-se ao **Firebase Cloud Firestore** (usando `FIREBASE_PROJECT_ID` + `FIREBASE_SERVICE_ACCOUNT_JSON` ou `FIRESTORE_EMULATOR_HOST` com Firebase Emulator Suite local). Crie `back/.env` a partir de `back/.env.example` (nunca versione segredos).
 
 Em um terminal (back-end):
 
@@ -276,9 +278,9 @@ Itens pendentes registrados em [`docs/workflow/BACKLOG_MELHORIAS.md`](docs/workf
 | ID | Área | Melhoria proposta | Estado |
 | --- | --- | --- | --- |
 | `IMP-005` | Conteúdo | Incorporar estatuto, relatórios e textos institucionais validados pela ONG | Aguardando insumos |
-| `IMP-006` | Back-end / DB | Introduzir migrações formais com **Alembic** para PostgreSQL em produção | Pendente |
+| `IMP-006` | Back-end / DB | Definir política de versionamento de documentos e backups agendados no Cloud Firestore | Pendente |
 | `IMP-007` | Front-end | Exibir resumo de transparência também na página **Como ajudar** | Pendente |
-| `IMP-008` | DevOps / Vercel | Provisionar `DATABASE_URL` PostgreSQL gerenciado (ex.: Neon) e validar transação real na Stripe em produção | Pendente |
+| `IMP-008` | DevOps / Vercel | Provisionar `FIREBASE_PROJECT_ID` + `FIREBASE_SERVICE_ACCOUNT_JSON` e credenciais Asaas na Vercel (`ongcaine`) | Concluído |
 | — | LGPD / Recibos | Definir política de retenção de dados, envio opcional de recibo por e-mail e expiração agendada de cobranças `static_pix` | Recomendado |
 
 ---

@@ -4,14 +4,18 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request, status
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.security import hash_pii
-from app.db.models import ContactMessage
-from app.db.session import get_db_session
+from app.db.models import ContactMessageRecord
+from app.db.repository import DatabaseRepository, get_db_repo
+from app.providers.email_notifier import ConfiguredEmailNotifier, EmailNotifier
 
 router = APIRouter(prefix="/contact", tags=["contact"])
+
+
+def get_email_notifier(settings: Settings) -> EmailNotifier:
+    return ConfiguredEmailNotifier(settings)
 
 
 def _mask_contact(raw: str) -> str:
@@ -44,29 +48,47 @@ class ContactResponse(BaseModel):
     message_id: str
     category: str
     status: str
+    notification_sent: bool = False
 
 
 @router.post("", response_model=ContactResponse, status_code=status.HTTP_201_CREATED)
 async def submit_contact(
     payload: CreateContactRequest,
     request: Request,
-    session: Annotated[AsyncSession, Depends(get_db_session)],
+    repo: Annotated[DatabaseRepository, Depends(get_db_repo)],
 ) -> ContactResponse:
     settings: Settings = request.app.state.settings
-    normalized_contact = payload.sender_contact.strip().lower()
-    record = ContactMessage(
-        category=payload.category,
-        sender_name=payload.sender_name.strip(),
-        sender_contact_masked=_mask_contact(normalized_contact),
-        sender_contact_hash=hash_pii(normalized_contact, salt=settings.pii_hash_salt),
-        message=payload.message.strip(),
-        lgpd_consent=True,
+    raw_contact = payload.sender_contact.strip()
+    normalized_contact = raw_contact.lower()
+    clean_name = payload.sender_name.strip()
+    clean_message = payload.message.strip()
+
+    notification_sent = False
+    if payload.category == "alimentos":
+        notifier = get_email_notifier(settings)
+        try:
+            notification_sent = await notifier.send_food_donation_notification(
+                sender_name=clean_name,
+                sender_contact=raw_contact,
+                message=clean_message,
+            )
+        except Exception:
+            notification_sent = False
+
+    record = await repo.create_contact_message(
+        ContactMessageRecord(
+            category=payload.category,
+            sender_name=clean_name,
+            sender_contact_masked=_mask_contact(normalized_contact),
+            sender_contact_hash=hash_pii(normalized_contact, salt=settings.pii_hash_salt),
+            message=clean_message,
+            lgpd_consent=True,
+            email_notified=notification_sent,
+        )
     )
-    session.add(record)
-    await session.commit()
-    await session.refresh(record)
     return ContactResponse(
         message_id=record.id,
         category=record.category,
         status="received",
+        notification_sent=notification_sent,
     )

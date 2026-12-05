@@ -7,7 +7,7 @@ import {
 } from '../components/SocialIcons';
 import { CONTACT, ORG, SOCIAL, getWhatsappUrl } from '../config/siteConfig';
 import { usePreferences } from '../hooks/usePreferences';
-import { fetchOrgInfo, submitContactMessage } from '../services/api';
+import { fetchOrgInfo, getTranslatedApiError, submitContactMessage } from '../services/api';
 import '../styles/contato.css';
 
 export default function Contato() {
@@ -78,7 +78,7 @@ export default function Contato() {
       setMessage('');
       setLgpdConsent(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : copy.errGeneric);
+      setError(getTranslatedApiError(err, t, 'contato'));
     } finally {
       setSubmitting(false);
     }

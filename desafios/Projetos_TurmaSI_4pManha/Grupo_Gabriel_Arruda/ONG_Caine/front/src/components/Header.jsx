@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Logo from './Logo';
 import { NAV_ITEMS, ROUTES } from '../config/siteConfig';
+import { useFeatureFlags } from '../context/FeatureFlagsContext';
 import { usePreferences } from '../hooks/usePreferences';
 import { LANGUAGE_OPTIONS } from '../i18n/translations';
 import '../styles/header.css';
@@ -37,6 +38,11 @@ export default function Header({ currentPath }) {
     canDecreaseFont,
     t,
   } = usePreferences();
+  const { flags } = useFeatureFlags();
+
+  const visibleNavItems = NAV_ITEMS.filter(
+    (item) => !item.flag || flags[item.flag] !== false
+  );
 
   const closeMenu = () => setMenuOpen(false);
   const isDark = theme === 'dark';
@@ -149,7 +155,7 @@ export default function Header({ currentPath }) {
         >
           <nav className="header__nav" aria-label={t.header.navAria}>
             <ul>
-              {NAV_ITEMS.map((item) => {
+              {visibleNavItems.map((item) => {
                 const isCurrent = item.path === currentPath;
                 const label = t.header.nav[item.key] || item.label;
                 if (!item.path) {

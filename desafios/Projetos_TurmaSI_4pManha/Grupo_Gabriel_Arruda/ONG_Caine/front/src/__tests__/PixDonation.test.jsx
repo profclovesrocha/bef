@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PreferencesProvider } from '../context/PreferencesContext';
 import ComoAjudar from '../pages/ComoAjudar';
 
 afterEach(() => {
@@ -27,7 +28,7 @@ describe('Pix Donation Flow on ComoAjudar', () => {
           status: 'pending',
           amount_cents: 5000,
           currency: 'brl',
-          provider: 'stripe',
+          provider: 'asaas',
           pix_copy_paste: '000201PIXTESTCODE',
           qr_image_url: null,
           expires_at: '2030-01-01T00:00:00Z',
@@ -98,7 +99,7 @@ describe('Pix Donation Flow on ComoAjudar', () => {
           status: 'pending',
           amount_cents: 5000,
           currency: 'brl',
-          provider: 'stripe',
+          provider: 'asaas',
           pix_copy_paste: '000201PIXMASK',
           qr_image_url: null,
           expires_at: '2030-01-01T00:00:00Z',
@@ -141,7 +142,7 @@ describe('Pix Donation Flow on ComoAjudar', () => {
     expect(screen.queryByRole('button', { name: /Copiar chave Pix/i })).not.toBeInTheDocument();
   });
 
-  it('falls back to local SVG QR code if Stripe qr_image_url fails to load', async () => {
+  it('falls back to local SVG QR code if Asaas qr_image_url fails to load', async () => {
     const user = userEvent.setup();
     vi.stubGlobal(
       'fetch',
@@ -156,9 +157,9 @@ describe('Pix Donation Flow on ComoAjudar', () => {
             status: 'pending',
             amount_cents: 2000,
             currency: 'brl',
-            provider: 'stripe',
+            provider: 'asaas',
             pix_copy_paste: '000201FALLBACKSVG',
-            qr_image_url: 'https://qr.stripe.com/broken.png',
+            qr_image_url: 'https://qr.asaas.com/broken.png',
           }),
         };
       })
@@ -172,5 +173,163 @@ describe('Pix Donation Flow on ComoAjudar', () => {
     fireEvent.error(img);
 
     expect(container.querySelector('.ca-pix__qr svg')).toBeInTheDocument();
+  });
+
+  it('displays Asaas provider label and renders safe base64 QR image when provider is asaas', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          donation_id: 'don-asaas-1',
+          status: 'pending',
+          amount_cents: 5000,
+          currency: 'brl',
+          provider: 'asaas',
+          provider_label: 'Asaas Pix',
+          fallback_used: false,
+          pix_copy_paste: '000201ASAASCODE',
+          qr_image_url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==',
+        }),
+      })
+    );
+
+    render(<ComoAjudar />);
+    await user.type(screen.getByLabelText(/CPF do doador/i), '52998224725');
+    await user.click(screen.getByRole('button', { name: /Gerar QR Code Pix/i }));
+
+    expect(await screen.findByText(/Asaas Pix/i)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /QR Code Pix/i })).toHaveAttribute(
+      'src',
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg=='
+    );
+    expect(screen.queryByText(/#\/equipe/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Copiar chave Pix/i })).not.toBeInTheDocument();
+  });
+
+  it('displays the static_pix fallback without exposing the direct Pix key', async () => {
+    const user = userEvent.setup();
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: writeTextMock },
+    });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          donation_id: 'don-static-1',
+          status: 'pending',
+          amount_cents: 5000,
+          currency: 'brl',
+          provider: 'static_pix',
+          provider_label: 'Pix Direto — Chave da ONG',
+          fallback_used: true,
+          pix_key: 'pix-ong@caine.org.br',
+          pix_copy_paste: '000201STATICCODE',
+          qr_image_url: null,
+        }),
+      })
+    );
+
+    const { container } = render(<ComoAjudar />);
+    await user.type(screen.getByLabelText(/CPF do doador/i), '52998224725');
+    await user.click(screen.getByRole('button', { name: /Gerar QR Code Pix/i }));
+
+    expect(await screen.findByText(/Pix Direto — Chave da ONG/i)).toBeInTheDocument();
+    expect(screen.getByText(/#\/equipe/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Chave Pix da ONG/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Copiar chave Pix/i })
+    ).not.toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: /QR Code Pix/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Código Pix Copia e Cola/i)).toHaveValue('000201STATICCODE');
+    await user.click(screen.getByRole('button', { name: /Copiar código Pix/i }));
+    expect(writeTextMock).toHaveBeenCalledWith('000201STATICCODE');
+
+    const results = await axe.run(container, {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(results.violations).toEqual([]);
+  });
+
+  it('rejects donations below R$ 5.00 in the form without calling backend', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ pix_key: '' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<ComoAjudar />);
+
+    const amountInput = screen.getByLabelText(/Outro valor/i);
+    expect(amountInput).toHaveAttribute('min', '5');
+    await user.clear(amountInput);
+    await user.type(amountInput, '4');
+    await user.type(screen.getByLabelText(/CPF do doador/i), '52998224725');
+    await user.click(screen.getByRole('button', { name: /Gerar QR Code Pix/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/R\$\s*5,00/i);
+    const donationCalls = fetchMock.mock.calls.filter(([u]) =>
+      String(u).includes('/api/v1/donations/pix')
+    );
+    expect(donationCalls).toHaveLength(0);
+  });
+
+  it('translates backend 422 minimum amount errors into pt-BR, en, and es', async () => {
+    const cases = [
+      { lang: 'pt-BR', expected: /O valor mínimo da doação é R\$ 5,00\./i },
+      { lang: 'en', expected: /Minimum donation amount is R\$ 5\.00\./i },
+      { lang: 'es', expected: /El monto mínimo de donación es R\$ 5,00\./i },
+    ];
+
+    for (const { lang, expected } of cases) {
+      localStorage.setItem('ong-caine-lang', lang);
+      const user = userEvent.setup();
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockImplementation(async (url) => {
+          if (String(url).includes('/api/v1/donations/pix')) {
+            return {
+              ok: false,
+              status: 422,
+              json: async () => ({
+                detail: [
+                  {
+                    type: 'greater_than_equal',
+                    loc: ['body', 'amount_cents'],
+                    msg: 'Input should be greater than or equal to 500',
+                  },
+                ],
+              }),
+            };
+          }
+          return { ok: true, json: async () => ({ pix_key: '' }) };
+        })
+      );
+
+      const { unmount } = render(
+        <PreferencesProvider>
+          <ComoAjudar />
+        </PreferencesProvider>
+      );
+
+      await user.type(screen.getByPlaceholderText('000.000.000-00'), '52998224725');
+      await user.click(
+        screen.getByRole('button', {
+          name: /(Gerar QR Code Pix|Generate Pix QR Code|Generar QR Code Pix)/i,
+        })
+      );
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent(expected);
+      unmount();
+      vi.unstubAllGlobals();
+      localStorage.clear();
+    }
   });
 });

@@ -3,3 +3,5 @@
 59141221367f2c569ccfe76d62bad82736709d0a:back/tests/security/test_hardening.py:generic-api-key:27
 59141221367f2c569ccfe76d62bad82736709d0a:back/tests/security/test_hardening.py:stripe-access-token:15
 59141221367f2c569ccfe76d62bad82736709d0a:back/tests/security/test_hardening.py:stripe-access-token:26
+# Synthetic test-only placeholder "tok_1234567890" in commit 4f039b8
+4f039b8fcce6395b368ff3f67a5cf58703dce7b8:back/tests/unit/test_pix_providers.py:generic-api-key:220

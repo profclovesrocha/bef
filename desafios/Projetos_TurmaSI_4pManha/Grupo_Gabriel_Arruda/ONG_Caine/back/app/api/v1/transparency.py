@@ -4,11 +4,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
-from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Donation
-from app.db.session import get_db_session
+from app.db.repository import DatabaseRepository, get_db_repo
 
 router = APIRouter(prefix="/transparency", tags=["transparency"])
 
@@ -21,15 +18,11 @@ class TransparencySummaryResponse(BaseModel):
 
 @router.get("/summary", response_model=TransparencySummaryResponse)
 async def get_transparency_summary(
-    session: Annotated[AsyncSession, Depends(get_db_session)],
+    repo: Annotated[DatabaseRepository, Depends(get_db_repo)],
 ) -> TransparencySummaryResponse:
-    stmt = select(
-        func.count(Donation.id),
-        func.coalesce(func.sum(Donation.amount_cents), 0),
-    ).where(Donation.status == "succeeded")
-    row = (await session.execute(stmt)).one()
+    total_donations, total_cents = await repo.get_transparency_summary()
     return TransparencySummaryResponse(
-        total_confirmed_donations=int(row[0] or 0),
-        total_confirmed_cents=int(row[1] or 0),
+        total_confirmed_donations=total_donations,
+        total_confirmed_cents=total_cents,
         currency="brl",
     )

@@ -1,5 +1,11 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 
+export const DEFAULT_FEATURE_FLAGS = {
+  'publications-page': true,
+  'food-donation-email': true,
+  'asaas-pix-enabled': true,
+};
+
 function generateIdempotencyKey() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -7,102 +13,306 @@ function generateIdempotencyKey() {
   return `pix-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+export class ApiError extends Error {
+  constructor(message, { code = '', status = 0 } = {}) {
+    super(message);
+    this.name = 'ApiError';
+    this.code = code;
+    this.status = status;
+  }
+}
+
+function classifyErrorCode(status, rawMessage = '', firstDetail = null) {
+  const loc = Array.isArray(firstDetail?.loc) ? firstDetail.loc.map(String) : [];
+  const type = String(firstDetail?.type || '');
+  const msg = String(rawMessage || '');
+
+  if (status === 429 || /muitas requisi/i.test(msg)) return 'RATE_LIMIT';
+  if (status === 401 || /credencial administrativa|autentica/i.test(msg)) return 'UNAUTHORIZED';
+
+  if (loc.includes('amount_cents')) {
+    if (type === 'less_than_equal' || /less than or equal to 1000000|m[aá]ximo|10\.000/i.test(msg)) {
+      return 'MAX_DONATION_AMOUNT';
+    }
+    return 'MIN_DONATION_AMOUNT';
+  }
+  if (/valor m[ií]nimo|greater than or equal to 500|limites permitidos/i.test(msg)) {
+    return 'MIN_DONATION_AMOUNT';
+  }
+  if (/valor m[aá]ximo|less than or equal to 1000000/i.test(msg)) {
+    return 'MAX_DONATION_AMOUNT';
+  }
+
+  if (loc.includes('donor_cpf') || /cpf/i.test(msg)) {
+    return /obrigat[oó]rio/i.test(msg) ? 'CPF_REQUIRED' : 'INVALID_CPF';
+  }
+  if (loc.includes('lgpd_consent') || /consentimento|lgpd/i.test(msg)) {
+    return 'LGPD_CONSENT_REQUIRED';
+  }
+  if (loc.some((part) => ['sender_name', 'sender_contact', 'message'].includes(part))) {
+    return 'INVALID_CONTACT_FIELDS';
+  }
+  if (status === 502 || status === 503 || /indispon[ií]vel|n[aã]o foi poss[ií]vel gerar/i.test(msg)) {
+    return 'SERVICE_UNAVAILABLE';
+  }
+  return '';
+}
+
+export function getTranslatedApiError(err, t, scope = 'pix') {
+  const rawMessage = err instanceof Error ? err.message : '';
+  const code = err?.code || classifyErrorCode(err?.status || 0, rawMessage);
+
+  const byCode = {
+    MIN_DONATION_AMOUNT: t?.pix?.errMinAmount,
+    MAX_DONATION_AMOUNT: t?.pix?.errMaxAmount,
+    CPF_REQUIRED: t?.pix?.errCpf,
+    INVALID_CPF: t?.pix?.errInvalidCpf,
+    LGPD_CONSENT_REQUIRED: t?.contato?.errConsent,
+    INVALID_CONTACT_FIELDS: t?.contato?.errFields,
+    RATE_LIMIT: t?.apiErrors?.rateLimit,
+    SERVICE_UNAVAILABLE: t?.apiErrors?.unavailable,
+    UNAUTHORIZED: t?.apiErrors?.unauthorized,
+  };
+  if (code && byCode[code]) {
+    return byCode[code];
+  }
+  const isRawPydanticMsg = /^(Input should|String should|Value error)/i.test(rawMessage);
+  if (rawMessage && !isRawPydanticMsg) {
+    return rawMessage;
+  }
+  return t?.[scope]?.errGeneric || t?.apiErrors?.generic || 'Erro inesperado.';
+}
+
 async function parseError(response, fallbackMessage) {
   try {
     const data = await response.json();
     if (typeof data?.detail === 'string' && data.detail.trim()) {
-      return data.detail;
+      const msg = data.detail.trim();
+      return new ApiError(msg, {
+        code: classifyErrorCode(response.status, msg),
+        status: response.status,
+      });
     }
     if (Array.isArray(data?.detail) && data.detail.length > 0) {
-      const firstMsg = data.detail[0]?.msg;
+      const first = data.detail[0];
+      const firstMsg = first?.msg;
       if (typeof firstMsg === 'string' && firstMsg.trim()) {
-        return firstMsg.replace(/^Value error,\s*/i, '');
+        const cleaned = firstMsg.replace(/^Value error,\s*/i, '').trim();
+        return new ApiError(cleaned, {
+          code: classifyErrorCode(response.status, cleaned, first),
+          status: response.status,
+        });
       }
     }
   } catch {
     // Ignore non-JSON error bodies
   }
-  return fallbackMessage;
+  return new ApiError(fallbackMessage, {
+    code: classifyErrorCode(response.status, fallbackMessage),
+    status: response.status,
+  });
 }
 
-export async function createPixDonation(payload) {
-  const response = await fetch(`${API_BASE}/api/v1/donations/pix`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Idempotency-Key': generateIdempotencyKey(),
+async function requestJson(path, options, fallbackMessage) {
+  const response = await fetch(`${API_BASE}${path}`, options);
+  if (!response.ok) {
+    throw await parseError(response, fallbackMessage);
+  }
+  return response.json();
+}
+
+function adminRequest(path, adminKey, { method = 'GET', payload } = {}, fallbackMessage) {
+  const headers = { 'X-Admin-Key': adminKey };
+  const init = { method, headers };
+  if (payload !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(payload);
+  }
+  return requestJson(path, init, fallbackMessage);
+}
+
+export async function fetchFeatureFlags() {
+  try {
+    const response = await fetch(`${API_BASE}/api/flags`);
+    if (!response.ok) {
+      return { flags: { ...DEFAULT_FEATURE_FLAGS }, source: 'fallback' };
+    }
+    const data = await response.json();
+    const rawFlags = data?.flags && typeof data.flags === 'object' ? data.flags : data;
+    return {
+      flags: {
+        ...DEFAULT_FEATURE_FLAGS,
+        ...(rawFlags && typeof rawFlags === 'object' ? rawFlags : {}),
+      },
+      source: data?.source || 'vercel-flags',
+    };
+  } catch {
+    return { flags: { ...DEFAULT_FEATURE_FLAGS }, source: 'fallback' };
+  }
+}
+
+export function createPixDonation(payload) {
+  return requestJson(
+    '/api/v1/donations/pix',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': generateIdempotencyKey(),
+      },
+      body: JSON.stringify(payload),
     },
-    body: JSON.stringify(payload),
-  });
-  if (!response.ok) {
-    throw new Error(await parseError(response, 'Não foi possível gerar o Pix agora.'));
-  }
-  return response.json();
+    'Não foi possível gerar o Pix agora.'
+  );
 }
 
-export async function fetchDonationStatus(donationId) {
-  const response = await fetch(`${API_BASE}/api/v1/donations/${donationId}/status`);
-  if (!response.ok) {
-    throw new Error(await parseError(response, 'Erro ao consultar status da doação.'));
-  }
-  return response.json();
+export function fetchDonationStatus(donationId) {
+  return requestJson(
+    `/api/v1/donations/${donationId}/status`,
+    undefined,
+    'Erro ao consultar status da doação.'
+  );
 }
 
-export async function submitContactMessage(payload) {
-  const response = await fetch(`${API_BASE}/api/v1/contact`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (!response.ok) {
-    throw new Error(await parseError(response, 'Não foi possível enviar sua mensagem.'));
-  }
-  return response.json();
+export function submitContactMessage(payload) {
+  return requestJson(
+    '/api/v1/contact',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+    'Não foi possível enviar sua mensagem.'
+  );
 }
 
-export async function fetchOrgInfo() {
-  const response = await fetch(`${API_BASE}/api/v1/org/info`);
-  if (!response.ok) {
-    throw new Error('Erro ao carregar informações da ONG.');
-  }
-  return response.json();
+export function fetchOrgInfo() {
+  return requestJson('/api/v1/org/info', undefined, 'Erro ao carregar informações da ONG.');
 }
 
-export async function fetchTransparencySummary() {
-  const response = await fetch(`${API_BASE}/api/v1/transparency/summary`);
-  if (!response.ok) {
-    throw new Error('Erro ao carregar resumo de transparência.');
-  }
-  return response.json();
+export function fetchTransparencySummary() {
+  return requestJson(
+    '/api/v1/transparency/summary',
+    undefined,
+    'Erro ao carregar resumo de transparência.'
+  );
 }
 
-export async function fetchAdminMessages(adminKey) {
-  const response = await fetch(`${API_BASE}/api/v1/admin/messages`, {
-    headers: { 'X-Admin-Key': adminKey },
-  });
-  if (!response.ok) {
-    throw new Error(await parseError(response, 'Falha ao carregar mensagens.'));
-  }
-  return response.json();
+export function fetchPublicProjects() {
+  return requestJson('/api/v1/projects', undefined, 'Erro ao carregar projetos.');
 }
 
-export async function fetchAdminDonations(adminKey) {
-  const response = await fetch(`${API_BASE}/api/v1/admin/donations`, {
-    headers: { 'X-Admin-Key': adminKey },
-  });
-  if (!response.ok) {
-    throw new Error(await parseError(response, 'Falha ao carregar doações.'));
-  }
-  return response.json();
+export function fetchPublicPublications() {
+  return requestJson('/api/v1/publications', undefined, 'Erro ao carregar publicações.');
 }
 
-export async function confirmStaticPixDonation(donationId, adminKey) {
-  const response = await fetch(`${API_BASE}/api/v1/admin/donations/${donationId}/confirm`, {
-    method: 'PATCH',
-    headers: { 'X-Admin-Key': adminKey },
-  });
-  if (!response.ok) {
-    throw new Error(await parseError(response, 'Não foi possível confirmar a doação.'));
-  }
-  return response.json();
+export function fetchAdminSystemStatus(adminKey) {
+  return adminRequest(
+    '/api/v1/admin/system-status',
+    adminKey,
+    {},
+    'Falha ao carregar status do sistema.'
+  );
+}
+
+export function fetchAdminMessages(adminKey) {
+  return adminRequest('/api/v1/admin/messages', adminKey, {}, 'Falha ao carregar mensagens.');
+}
+
+export function fetchAdminDonations(adminKey) {
+  return adminRequest('/api/v1/admin/donations', adminKey, {}, 'Falha ao carregar doações.');
+}
+
+export function confirmStaticPixDonation(donationId, adminKey) {
+  return adminRequest(
+    `/api/v1/admin/donations/${donationId}/confirm`,
+    adminKey,
+    { method: 'PATCH' },
+    'Não foi possível confirmar a doação.'
+  );
+}
+
+export function rejectStaticPixDonation(donationId, adminKey) {
+  return adminRequest(
+    `/api/v1/admin/donations/${donationId}/reject`,
+    adminKey,
+    { method: 'PATCH' },
+    'Não foi possível rejeitar a doação.'
+  );
+}
+
+export function syncAsaasDonation(donationId, adminKey) {
+  return adminRequest(
+    `/api/v1/admin/donations/${donationId}/sync`,
+    adminKey,
+    { method: 'POST' },
+    'Não foi possível sincronizar a doação no Asaas.'
+  );
+}
+
+export function fetchAdminProjects(adminKey) {
+  return adminRequest('/api/v1/admin/projects', adminKey, {}, 'Falha ao carregar projetos.');
+}
+
+export function createAdminProject(payload, adminKey) {
+  return adminRequest(
+    '/api/v1/admin/projects',
+    adminKey,
+    { method: 'POST', payload },
+    'Não foi possível criar o projeto.'
+  );
+}
+
+export function updateAdminProject(id, payload, adminKey) {
+  return adminRequest(
+    `/api/v1/admin/projects/${id}`,
+    adminKey,
+    { method: 'PATCH', payload },
+    'Não foi possível atualizar o projeto.'
+  );
+}
+
+export function deleteAdminProject(id, adminKey) {
+  return adminRequest(
+    `/api/v1/admin/projects/${id}`,
+    adminKey,
+    { method: 'DELETE' },
+    'Não foi possível remover o projeto.'
+  );
+}
+
+export function fetchAdminPublications(adminKey) {
+  return adminRequest(
+    '/api/v1/admin/publications',
+    adminKey,
+    {},
+    'Falha ao carregar publicações.'
+  );
+}
+
+export function createAdminPublication(payload, adminKey) {
+  return adminRequest(
+    '/api/v1/admin/publications',
+    adminKey,
+    { method: 'POST', payload },
+    'Não foi possível criar a publicação.'
+  );
+}
+
+export function updateAdminPublication(id, payload, adminKey) {
+  return adminRequest(
+    `/api/v1/admin/publications/${id}`,
+    adminKey,
+    { method: 'PATCH', payload },
+    'Não foi possível atualizar a publicação.'
+  );
+}
+
+export function deleteAdminPublication(id, adminKey) {
+  return adminRequest(
+    `/api/v1/admin/publications/${id}`,
+    adminKey,
+    { method: 'DELETE' },
+    'Não foi possível remover a publicação.'
+  );
 }

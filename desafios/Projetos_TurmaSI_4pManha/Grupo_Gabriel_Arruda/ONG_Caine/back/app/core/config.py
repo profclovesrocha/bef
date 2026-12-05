@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+import base64
+import json
 import os
 from functools import lru_cache
-from typing import Literal
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from pathlib import Path
+from typing import Any, Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DEFAULT_DEV_SALT = "dev-only-salt-change-in-production"
-_DEFAULT_SQLITE_URL = "sqlite+aiosqlite:///./ong_caine.db"
+_BACK_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 def _clean_env_str(value: object) -> object:
@@ -21,41 +23,11 @@ def _clean_env_str(value: object) -> object:
     return cleaned
 
 
-def _normalize_database_url(raw_url: str) -> str:
-    url = str(_clean_env_str(raw_url))
-    if url.startswith("postgres://"):
-        url = "postgresql+asyncpg://" + url[len("postgres://") :]
-    elif url.startswith("postgresql://"):
-        url = "postgresql+asyncpg://" + url[len("postgresql://") :]
-
-    if not url.startswith("postgresql+asyncpg://"):
-        return url
-
-    parts = urlsplit(url)
-    if not parts.query:
-        return url
-    filtered_params: list[tuple[str, str]] = []
-    has_ssl = False
-    for key, val in parse_qsl(parts.query, keep_blank_values=True):
-        lower = key.lower()
-        if lower == "channel_binding":
-            continue
-        if lower == "sslmode":
-            if not has_ssl:
-                filtered_params.append(("ssl", val))
-                has_ssl = True
-            continue
-        if lower == "ssl":
-            has_ssl = True
-        filtered_params.append((key, val))
-    return urlunsplit(parts._replace(query=urlencode(filtered_params)))
-
-
 class Settings(BaseSettings):
     """Typed application settings loaded from environment variables."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(".env", str(_BACK_ENV_FILE)),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -65,12 +37,16 @@ class Settings(BaseSettings):
     service_name: str = "ong-caine-api"
     allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     allowed_hosts: str = "*"
-    database_url: str = _DEFAULT_SQLITE_URL
 
-    payment_provider: Literal["stripe", "static_pix"] = "stripe"
-    stripe_secret_key: str = ""
-    stripe_webhook_secret: str = ""
-    stripe_pix_expires_seconds: int = Field(default=3600, ge=60, le=1209600)
+    firebase_project_id: str = ""
+    firebase_database_id: str = "(default)"
+    firebase_service_account_json: str = ""
+
+    payment_provider: Literal["asaas", "static_pix"] = "asaas"
+    asaas_api_key: str = ""
+    asaas_webhook_token: str = ""
+    asaas_base_url: str = ""
+    asaas_user_agent: str = "ONG-CAINE-API/1.0"
 
     pix_key: str = ""
     pix_merchant_name: str = "ONG CAINE"
@@ -78,8 +54,8 @@ class Settings(BaseSettings):
 
     pii_hash_salt: str = _DEFAULT_DEV_SALT
     admin_api_key: str = ""
-    max_donation_cents: int = Field(default=1000000, ge=100)
-    min_donation_cents: int = Field(default=100, ge=100)
+    max_donation_cents: int = Field(default=1000000, ge=500)
+    min_donation_cents: int = Field(default=500, ge=500)
     max_request_body_bytes: int = Field(default=65536, ge=256, le=1048576)
     rate_limit_public: str = "60/minute"
 
@@ -88,7 +64,17 @@ class Settings(BaseSettings):
     org_public_email: str = ""
     org_public_phone: str = "+55 81 98322-3220"
 
-    @field_validator("app_env", "payment_provider", mode="before")
+    email_provider: Literal["none", "resend", "smtp"] = "none"
+    resend_api_key: str = ""
+    email_from: str = "ONG CAINE <onboarding@resend.dev>"
+    food_donation_notify_email: str = "g.caricchio.si@gmail.com"
+    smtp_host: str = ""
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_use_tls: bool = True
+
+    @field_validator("app_env", "payment_provider", "email_provider", mode="before")
     @classmethod
     def normalize_enum_env(cls, value: object) -> object:
         cleaned = _clean_env_str(value)
@@ -97,8 +83,13 @@ class Settings(BaseSettings):
     @field_validator(
         "allowed_origins",
         "allowed_hosts",
-        "stripe_secret_key",
-        "stripe_webhook_secret",
+        "firebase_project_id",
+        "firebase_database_id",
+        "firebase_service_account_json",
+        "asaas_api_key",
+        "asaas_webhook_token",
+        "asaas_base_url",
+        "asaas_user_agent",
         "pix_key",
         "pii_hash_salt",
         "admin_api_key",
@@ -106,24 +97,17 @@ class Settings(BaseSettings):
         "org_facebook_url",
         "org_public_email",
         "org_public_phone",
+        "resend_api_key",
+        "email_from",
+        "food_donation_notify_email",
+        "smtp_host",
+        "smtp_user",
+        "smtp_password",
         mode="before",
     )
     @classmethod
     def strip_quotes_and_whitespace(cls, value: object) -> object:
         return _clean_env_str(value)
-
-    @field_validator("database_url", mode="before")
-    @classmethod
-    def normalize_db_url(cls, value: object) -> object:
-        if not isinstance(value, str):
-            return value
-        return _normalize_database_url(value)
-
-    @model_validator(mode="after")
-    def use_tmp_sqlite_on_vercel(self) -> Settings:
-        if os.getenv("VERCEL") == "1" and self.database_url == _DEFAULT_SQLITE_URL:
-            self.database_url = "sqlite+aiosqlite:////tmp/ong_caine.db"
-        return self
 
     @property
     def cors_origins(self) -> list[str]:
@@ -133,17 +117,80 @@ class Settings(BaseSettings):
     def trusted_hosts(self) -> list[str]:
         return [host.strip() for host in self.allowed_hosts.split(",") if host.strip()]
 
+    @property
+    def resolved_asaas_base_url(self) -> str:
+        """Return explicit ASAAS_BASE_URL or infer production/sandbox URL from key prefix."""
+        explicit = self.asaas_base_url.strip().rstrip("/")
+        if explicit:
+            return explicit
+        if self.asaas_api_key.strip().startswith(("$aact_hmlg_", "$aact_sandbox_")):
+            return "https://api-sandbox.asaas.com/v3"
+        return "https://api.asaas.com/v3"
+
+    def parse_service_account_info(self) -> dict[str, Any] | None:
+        """Decode FIREBASE_SERVICE_ACCOUNT_JSON from raw JSON or Base64 JSON."""
+        raw = self.firebase_service_account_json.strip()
+        if not raw:
+            return None
+
+        decoded_text = raw
+        if not raw.startswith("{"):
+            try:
+                decoded_text = base64.b64decode(raw, validate=True).decode("utf-8")
+            except Exception as exc:
+                raise ValueError("FIREBASE_SERVICE_ACCOUNT_JSON invalido.") from exc
+
+        try:
+            data = json.loads(decoded_text)
+        except json.JSONDecodeError as exc:
+            raise ValueError("FIREBASE_SERVICE_ACCOUNT_JSON deve conter JSON valido.") from exc
+
+        if not isinstance(data, dict):
+            raise ValueError("FIREBASE_SERVICE_ACCOUNT_JSON deve ser um objeto JSON.")
+
+        required_keys = ("project_id", "client_email", "private_key")
+        if any(not isinstance(data.get(k), str) or not data[k].strip() for k in required_keys):
+            raise ValueError("FIREBASE_SERVICE_ACCOUNT_JSON incompleto.")
+
+        private_key = str(data["private_key"])
+        if "\\n" in private_key and "\n" not in private_key:
+            data["private_key"] = private_key.replace("\\n", "\n")
+        return data
+
+    @property
+    def has_google_application_credentials_file(self) -> bool:
+        gac_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
+        return bool(gac_path) and Path(gac_path).is_file()
+
+    @property
+    def has_firestore_emulator(self) -> bool:
+        return bool(os.getenv("FIRESTORE_EMULATOR_HOST", "").strip())
+
     def validate_production_safety(self) -> None:
         if self.app_env != "production":
             return
+        if not self.firebase_project_id.strip():
+            raise RuntimeError("FIREBASE_PROJECT_ID obrigatorio em producao.")
+        has_sa = bool(self.firebase_service_account_json.strip())
+        if not has_sa and not self.has_google_application_credentials_file:
+            raise RuntimeError(
+                "FIREBASE_SERVICE_ACCOUNT_JSON ou GOOGLE_APPLICATION_CREDENTIALS "
+                "obrigatorio em producao."
+            )
+        if has_sa:
+            try:
+                self.parse_service_account_info()
+            except ValueError as exc:
+                raise RuntimeError(f"FIREBASE_SERVICE_ACCOUNT_JSON invalido: {exc}") from exc
+
         if self.pii_hash_salt == _DEFAULT_DEV_SALT or len(self.pii_hash_salt.strip()) < 16:
             raise RuntimeError("PII_HASH_SALT inseguro ou ausente em producao.")
         if len(self.admin_api_key.strip()) < 16:
             raise RuntimeError("ADMIN_API_KEY insegura ou ausente em producao.")
-        if self.payment_provider == "stripe":
-            has_stripe = bool(self.stripe_secret_key and self.stripe_webhook_secret)
-            if not has_stripe and not self.pix_key.strip():
-                raise RuntimeError("Credenciais Stripe ou PIX_KEY obrigatorias em producao.")
+        if self.payment_provider == "asaas":
+            has_asaas = bool(self.asaas_api_key and self.asaas_webhook_token)
+            if not has_asaas and not self.pix_key.strip():
+                raise RuntimeError("Credenciais Asaas ou PIX_KEY obrigatorias em producao.")
         elif not self.pix_key.strip():
             raise RuntimeError("PIX_KEY obrigatoria em producao no modo static_pix.")
 

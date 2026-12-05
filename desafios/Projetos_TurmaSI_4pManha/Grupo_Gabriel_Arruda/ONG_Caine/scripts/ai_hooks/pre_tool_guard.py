@@ -21,6 +21,7 @@ ASK_CMD_PATTERNS = [
 SECRET_PATTERNS = [
     re.compile(r"sk_(?:live|test)_[0-9a-zA-Z]{10,}"),
     re.compile(r"whsec_[0-9a-zA-Z]{10,}"),
+    re.compile(r"\$aact_(?:prod|hmlg|sandbox)_[0-9a-zA-Z=:+/$-]{10,}"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 ]
 

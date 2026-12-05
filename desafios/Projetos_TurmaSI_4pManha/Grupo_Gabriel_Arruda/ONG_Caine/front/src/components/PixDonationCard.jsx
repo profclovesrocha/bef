@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { usePreferences } from '../hooks/usePreferences';
-import { createPixDonation, fetchDonationStatus } from '../services/api';
+import { createPixDonation, fetchDonationStatus, getTranslatedApiError } from '../services/api';
 import {
   copyTextToClipboard,
   extractCpfDigits,
@@ -15,13 +15,19 @@ const PRESET_AMOUNTS = [
   { label: 'R$ 100', cents: 10000 },
 ];
 
-function isTrustedStripeQrUrl(rawUrl) {
+const SAFE_PNG_DATA_URI_RE = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
+
+function isTrustedAsaasQrImage(rawUrl) {
   if (!rawUrl || typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (SAFE_PNG_DATA_URI_RE.test(trimmed)) {
+    return true;
+  }
   try {
-    const parsed = new URL(rawUrl);
+    const parsed = new URL(trimmed);
     return (
       parsed.protocol === 'https:' &&
-      (parsed.hostname === 'stripe.com' || parsed.hostname.endsWith('.stripe.com'))
+      (parsed.hostname === 'asaas.com' || parsed.hostname.endsWith('.asaas.com'))
     );
   } catch {
     return false;
@@ -42,7 +48,7 @@ export default function PixDonationCard() {
   const [charge, setCharge] = useState(null);
 
   useEffect(() => {
-    if (!charge || charge.status !== 'pending' || charge.provider !== 'stripe') {
+    if (!charge || charge.status !== 'pending' || charge.provider !== 'asaas') {
       return undefined;
     }
     const timer = setInterval(async () => {
@@ -68,11 +74,12 @@ export default function PixDonationCard() {
     const raw = event.target.value;
     setCustomReais(raw);
     const parsed = Number.parseFloat(raw.replace(',', '.'));
-    if (Number.isFinite(parsed) && parsed >= 1) {
+    if (Number.isFinite(parsed) && parsed > 0) {
       setAmountCents(Math.round(parsed * 100));
     } else {
       setAmountCents(0);
     }
+    if (error) setError('');
   };
 
   const handleCpfChange = (event) => {
@@ -92,8 +99,12 @@ export default function PixDonationCard() {
       setError(t.pix.errInvalidCpf);
       return;
     }
-    if (amountCents < 100) {
+    if (amountCents < 500) {
       setError(t.pix.errMinAmount);
+      return;
+    }
+    if (amountCents > 1000000) {
+      setError(t.pix.errMaxAmount);
       return;
     }
 
@@ -108,7 +119,7 @@ export default function PixDonationCard() {
       });
       setCharge(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.pix.errGeneric);
+      setError(getTranslatedApiError(err, t, 'pix'));
     } finally {
       setLoading(false);
     }
@@ -132,7 +143,20 @@ export default function PixDonationCard() {
         ? t.pix.cpfHintComplete
         : t.pix.cpfHintProgress.replace('{count}', String(cpfDigitsCount));
   const cpfDescribedBy = hasError ? 'pix-cpf-hint pix-form-error' : 'pix-cpf-hint';
-  const trustedQrImg = charge && !qrImgFailed && isTrustedStripeQrUrl(charge.qr_image_url);
+  const trustedQrImg = charge && !qrImgFailed && isTrustedAsaasQrImage(charge.qr_image_url);
+  const isStaticPix = charge?.provider === 'static_pix';
+  const isFallbackNotice = Boolean(charge && (isStaticPix || charge.fallback_used));
+  const providerLabel = charge
+    ? charge.provider_label ||
+      (isStaticPix ? t.pix.providerStaticLabel : t.pix.providerAsaasLabel)
+    : '';
+  const statusText = charge
+    ? charge.status === 'succeeded'
+      ? t.pix.statusPaid
+      : charge.status === 'expired'
+        ? t.pix.statusExpired
+        : t.pix.statusPending
+    : '';
 
   return (
     <section className="ca-pix" id="doar-pix" aria-labelledby="pix-heading">
@@ -170,13 +194,16 @@ export default function PixDonationCard() {
                 <input
                   id="pix-custom-amount"
                   type="number"
-                  min="1"
+                  min="5"
                   step="1"
                   value={customReais}
                   onChange={handleCustomChange}
-                  aria-invalid={hasError && amountCents < 100 ? 'true' : undefined}
-                  aria-describedby={hasError ? 'pix-form-error' : undefined}
+                  aria-invalid={hasError && amountCents < 500 ? 'true' : undefined}
+                  aria-describedby={hasError ? 'pix-amount-hint pix-form-error' : 'pix-amount-hint'}
                 />
+                <span id="pix-amount-hint" className="ca-pix__cpf-hint">
+                  {t.pix.minAmountHint}
+                </span>
               </label>
 
               <label htmlFor="pix-donor-cpf">
@@ -257,12 +284,17 @@ export default function PixDonationCard() {
               </div>
 
               <div className="ca-pix__copy">
-                <p className="ca-pix__status">
-                  {t.pix.statusLabel}{' '}
-                  <strong>
-                    {charge.status === 'succeeded' ? t.pix.statusPaid : t.pix.statusPending}
-                  </strong>
+                <p className="ca-pix__provider">
+                  {t.pix.providerLabelPrefix} <strong>{providerLabel}</strong>
                 </p>
+                <p className="ca-pix__status">
+                  {t.pix.statusLabel} <strong>{statusText}</strong>
+                </p>
+                {isFallbackNotice && (
+                  <p className="ca-pix__notice" role="note">
+                    {t.pix.staticFallbackNotice}
+                  </p>
+                )}
                 <label htmlFor="pix-copy-paste-field">{t.pix.copyPasteLabel}</label>
                 <textarea
                   id="pix-copy-paste-field"

@@ -430,6 +430,38 @@
   color: var(--heading);
 }
 
+.ca-pix__provider {
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.ca-pix__notice {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--blue-soft);
+  border: 1px solid var(--border);
+  font-size: 0.9rem;
+  color: var(--heading);
+}
+
+.ca-pix__key-box {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  display: grid;
+  gap: 10px;
+}
+
+.ca-pix__key-box input {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-input);
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: var(--surface-input);
+  color: var(--text);
+}
+
 @media (max-width: 720px) {
   .ca-pix__result {
     grid-template-columns: 1fr;

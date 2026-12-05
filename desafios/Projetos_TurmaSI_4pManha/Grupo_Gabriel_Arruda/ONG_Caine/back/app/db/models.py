@@ -1,59 +1,280 @@
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from typing import Any
 from uuid import uuid4
 
-from sqlalchemy import Boolean, DateTime, Integer, String, Text
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+COLLECTION_DONATIONS = "donations"
+COLLECTION_WEBHOOK_EVENTS = "webhook_events"
+COLLECTION_CONTACT_MESSAGES = "contact_messages"
+COLLECTION_PROJECTS = "projects"
+COLLECTION_PUBLICATIONS = "publications"
+COLLECTION_SYSTEM_STATE = "system_state"
+
+INITIAL_PROJECTS: tuple[dict[str, Any], ...] = (
+    {
+        "title": "Acolhimento às famílias e cuidadores",
+        "tag": "Escuta e orientação",
+        "description": (
+            "Rodas de conversa, encaminhamento solidário e apoio contínuo a mães, pais e "
+            "cuidadores de pessoas com deficiência e TEA."
+        ),
+        "status": "active",
+        "display_order": 1,
+    },
+    {
+        "title": "Desenvolvimento e autonomia",
+        "tag": "Atividades inclusivas",
+        "description": (
+            "Ações educativas e oficinas pensadas para estimular habilidades sociais, expressão "
+            "e convivência segura no próprio tempo."
+        ),
+        "status": "active",
+        "display_order": 2,
+    },
+    {
+        "title": "Rede solidária de alimentos",
+        "tag": "Segurança alimentar",
+        "description": (
+            "Arrecadação e distribuição de cestas básicas e itens essenciais para famílias "
+            "acompanhadas pela ONG."
+        ),
+        "status": "active",
+        "display_order": 3,
+    },
+)
 
 
-def _utcnow() -> datetime:
+def utcnow() -> datetime:
+    """Return timezone-aware UTC timestamp."""
     return datetime.now(UTC)
 
 
-class Base(DeclarativeBase):
-    pass
+def coerce_utc(value: Any) -> datetime | None:
+    """Normalize Firestore timestamps or ISO strings into timezone-aware UTC datetimes."""
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        return value.astimezone(UTC)
+    if isinstance(value, str):
+        parsed = datetime.fromisoformat(value)
+        return parsed.replace(tzinfo=UTC) if parsed.tzinfo is None else parsed.astimezone(UTC)
+    raise TypeError(f"Unsupported datetime value: {type(value).__name__}")
 
 
-class Donation(Base):
-    __tablename__ = "donations"
-
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
-    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="brl")
-    provider: Mapped[str] = mapped_column(String(24), nullable=False)
-    provider_payment_id: Mapped[str | None] = mapped_column(String(128), unique=True, nullable=True)
-    idempotency_key: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
-    status: Mapped[str] = mapped_column(String(24), nullable=False, default="pending")
-    donor_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
-    donor_doc_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    donor_doc_masked: Mapped[str | None] = mapped_column(String(24), nullable=True)
-    donor_email_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    pix_copy_paste: Mapped[str] = mapped_column(Text, nullable=False)
-    qr_image_url: Mapped[str | None] = mapped_column(Text, nullable=True)
-    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_utcnow, onupdate=_utcnow
-    )
+def _require_utc(value: Any, default: datetime | None = None) -> datetime:
+    coerced = coerce_utc(value)
+    if coerced is not None:
+        return coerced
+    return default if default is not None else utcnow()
 
 
-class WebhookEvent(Base):
-    __tablename__ = "webhook_events"
+@dataclass
+class DonationRecord:
+    """Domain representation of a donation document stored in Cloud Firestore."""
 
-    event_id: Mapped[str] = mapped_column(String(128), primary_key=True)
-    event_type: Mapped[str] = mapped_column(String(64), nullable=False)
-    processed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    amount_cents: int
+    provider: str
+    idempotency_key: str
+    pix_copy_paste: str
+    id: str = field(default_factory=lambda: str(uuid4()))
+    currency: str = "brl"
+    provider_payment_id: str | None = None
+    status: str = "pending"
+    donor_name: str | None = None
+    donor_doc_hash: str | None = None
+    donor_doc_masked: str | None = None
+    donor_email_hash: str | None = None
+    qr_image_url: str | None = None
+    expires_at: datetime | None = None
+    created_at: datetime = field(default_factory=utcnow)
+    updated_at: datetime = field(default_factory=utcnow)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "amount_cents": self.amount_cents,
+            "currency": self.currency,
+            "provider": self.provider,
+            "provider_payment_id": self.provider_payment_id,
+            "idempotency_key": self.idempotency_key,
+            "status": self.status,
+            "donor_name": self.donor_name,
+            "donor_doc_hash": self.donor_doc_hash,
+            "donor_doc_masked": self.donor_doc_masked,
+            "donor_email_hash": self.donor_email_hash,
+            "pix_copy_paste": self.pix_copy_paste,
+            "qr_image_url": self.qr_image_url,
+            "expires_at": self.expires_at,
+            "created_at": self.created_at,
+            "updated_at": self.updated_at,
+        }
+
+    @classmethod
+    def from_dict(cls, doc_id: str, data: dict[str, Any]) -> DonationRecord:
+        created = _require_utc(data.get("created_at"))
+        return cls(
+            id=str(data.get("id") or doc_id),
+            amount_cents=int(data["amount_cents"]),
+            currency=str(data.get("currency", "brl")),
+            provider=str(data["provider"]),
+            provider_payment_id=data.get("provider_payment_id"),
+            idempotency_key=str(data["idempotency_key"]),
+            status=str(data.get("status", "pending")),
+            donor_name=data.get("donor_name"),
+            donor_doc_hash=data.get("donor_doc_hash"),
+            donor_doc_masked=data.get("donor_doc_masked"),
+            donor_email_hash=data.get("donor_email_hash"),
+            pix_copy_paste=str(data["pix_copy_paste"]),
+            qr_image_url=data.get("qr_image_url"),
+            expires_at=coerce_utc(data.get("expires_at")),
+            created_at=created,
+            updated_at=_require_utc(data.get("updated_at"), default=created),
+        )
 
 
-class ContactMessage(Base):
-    __tablename__ = "contact_messages"
+@dataclass
+class WebhookEventRecord:
+    """Processed payment webhook event marker for idempotent handling."""
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    category: Mapped[str] = mapped_column(String(32), nullable=False)
-    sender_name: Mapped[str] = mapped_column(String(120), nullable=False)
-    sender_contact_masked: Mapped[str] = mapped_column(String(120), nullable=False)
-    sender_contact_hash: Mapped[str] = mapped_column(String(64), nullable=False)
-    message: Mapped[str] = mapped_column(Text, nullable=False)
-    lgpd_consent: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    event_id: str
+    event_type: str
+    processed_at: datetime = field(default_factory=utcnow)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "event_id": self.event_id,
+            "event_type": self.event_type,
+            "processed_at": self.processed_at,
+        }
+
+
+@dataclass
+class ContactMessageRecord:
+    """LGPD-minimized contact submission stored in Cloud Firestore."""
+
+    category: str
+    sender_name: str
+    sender_contact_masked: str
+    sender_contact_hash: str
+    message: str
+    lgpd_consent: bool = False
+    email_notified: bool = False
+    id: str = field(default_factory=lambda: str(uuid4()))
+    created_at: datetime = field(default_factory=utcnow)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "category": self.category,
+            "sender_name": self.sender_name,
+            "sender_contact_masked": self.sender_contact_masked,
+            "sender_contact_hash": self.sender_contact_hash,
+            "message": self.message,
+            "lgpd_consent": self.lgpd_consent,
+            "email_notified": self.email_notified,
+            "created_at": self.created_at,
+        }
+
+    @classmethod
+    def from_dict(cls, doc_id: str, data: dict[str, Any]) -> ContactMessageRecord:
+        return cls(
+            id=str(data.get("id") or doc_id),
+            category=str(data["category"]),
+            sender_name=str(data["sender_name"]),
+            sender_contact_masked=str(data["sender_contact_masked"]),
+            sender_contact_hash=str(data["sender_contact_hash"]),
+            message=str(data["message"]),
+            lgpd_consent=bool(data.get("lgpd_consent", False)),
+            email_notified=bool(data.get("email_notified", False)),
+            created_at=_require_utc(data.get("created_at")),
+        )
+
+
+@dataclass
+class ProjectRecord:
+    """Social project displayed on the ONG CAINE website."""
+
+    title: str
+    tag: str
+    description: str
+    status: str = "active"
+    display_order: int = 0
+    id: str = field(default_factory=lambda: str(uuid4()))
+    created_at: datetime = field(default_factory=utcnow)
+    updated_at: datetime = field(default_factory=utcnow)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "title": self.title,
+            "tag": self.tag,
+            "description": self.description,
+            "status": self.status,
+            "display_order": self.display_order,
+            "created_at": self.created_at,
+            "updated_at": self.updated_at,
+        }
+
+    @classmethod
+    def from_dict(cls, doc_id: str, data: dict[str, Any]) -> ProjectRecord:
+        created = _require_utc(data.get("created_at"))
+        return cls(
+            id=str(data.get("id") or doc_id),
+            title=str(data["title"]),
+            tag=str(data["tag"]),
+            description=str(data["description"]),
+            status=str(data.get("status", "active")),
+            display_order=int(data.get("display_order", 0)),
+            created_at=created,
+            updated_at=_require_utc(data.get("updated_at"), default=created),
+        )
+
+
+@dataclass
+class PublicationRecord:
+    """Publication / news post managed by the ONG team."""
+
+    title: str
+    category: str
+    summary: str
+    content: str
+    cover_image_url: str | None = None
+    is_published: bool = True
+    published_at: datetime | None = None
+    id: str = field(default_factory=lambda: str(uuid4()))
+    created_at: datetime = field(default_factory=utcnow)
+    updated_at: datetime = field(default_factory=utcnow)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "title": self.title,
+            "category": self.category,
+            "summary": self.summary,
+            "content": self.content,
+            "cover_image_url": self.cover_image_url,
+            "is_published": self.is_published,
+            "published_at": self.published_at,
+            "created_at": self.created_at,
+            "updated_at": self.updated_at,
+        }
+
+    @classmethod
+    def from_dict(cls, doc_id: str, data: dict[str, Any]) -> PublicationRecord:
+        created = _require_utc(data.get("created_at"))
+        return cls(
+            id=str(data.get("id") or doc_id),
+            title=str(data["title"]),
+            category=str(data["category"]),
+            summary=str(data["summary"]),
+            content=str(data["content"]),
+            cover_image_url=data.get("cover_image_url"),
+            is_published=bool(data.get("is_published", True)),
+            published_at=coerce_utc(data.get("published_at")),
+            created_at=created,
+            updated_at=_require_utc(data.get("updated_at"), default=created),
+        )

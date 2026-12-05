@@ -2,12 +2,23 @@
   "info": {
     "name": "ONG CAINE API v1",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Contrato HTTP oficial da API da ONG CAINE (FastAPI + Stripe Pix)."
+    "description": "Contrato HTTP oficial da API da ONG CAINE (FastAPI + Asaas Pix + Vercel Flags)."
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://127.0.0.1:8000" }
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "adminApiKey", "value": "" },
+    { "key": "donationId", "value": "1" },
+    { "key": "projectId", "value": "1" },
+    { "key": "publicationId", "value": "1" }
   ],
   "item": [
+    {
+      "name": "Feature Flags",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/flags"
+      }
+    },
     {
       "name": "Health Check",
       "request": {
@@ -20,6 +31,20 @@
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/api/v1/org/info"
+      }
+    },
+    {
+      "name": "List Public Projects",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/projects"
+      }
+    },
+    {
+      "name": "List Public Publications",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/publications"
       }
     },
     {
@@ -66,6 +91,16 @@
       }
     },
     {
+      "name": "Admin System Status",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/admin/system-status"
+      }
+    },
+    {
       "name": "Admin List Messages",
       "request": {
         "method": "GET",
@@ -83,6 +118,116 @@
           { "key": "X-Admin-Key", "value": "{{adminApiKey}}" }
         ],
         "url": "{{baseUrl}}/api/v1/admin/donations"
+      }
+    },
+    {
+      "name": "Admin Sync Asaas Donation",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/admin/donations/{{donationId}}/sync"
+      }
+    },
+    {
+      "name": "Admin List Projects",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/admin/projects"
+      }
+    },
+    {
+      "name": "Admin Create Project",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Horta Comunitaria\",\n  \"tag\": \"Seguranca Alimentar\",\n  \"description\": \"Cultivo comunitario para complementar as cestas entregues pela ONG.\",\n  \"status\": \"active\",\n  \"display_order\": 4\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/admin/projects"
+      }
+    },
+    {
+      "name": "Admin Update Project",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Horta Comunitaria Ampliada\",\n  \"status\": \"active\",\n  \"display_order\": 1\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/admin/projects/{{projectId}}"
+      }
+    },
+    {
+      "name": "Admin Delete Project",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/admin/projects/{{projectId}}"
+      }
+    },
+    {
+      "name": "Admin List Publications",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/admin/publications"
+      }
+    },
+    {
+      "name": "Admin Create Publication",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Mutirao de Cestas Basicas\",\n  \"category\": \"Acao Social\",\n  \"summary\": \"Resumo da acao de entrega de cestas basicas em Jaboatao.\",\n  \"content\": \"Relato completo da acao realizada com voluntarias e parceiros.\",\n  \"cover_image_url\": \"\",\n  \"is_published\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/admin/publications"
+      }
+    },
+    {
+      "name": "Admin Update Publication",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Mutirao de Cestas Basicas - Atualizado\",\n  \"is_published\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/admin/publications/{{publicationId}}"
+      }
+    },
+    {
+      "name": "Admin Delete Publication",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "X-Admin-Key", "value": "{{adminApiKey}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/admin/publications/{{publicationId}}"
       }
     }
   ]

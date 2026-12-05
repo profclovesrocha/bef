@@ -53,3 +53,5 @@ Desktop.ini
 *.temp
 .vercel
 .env*
+.firebase/
+firestore-debug.log*

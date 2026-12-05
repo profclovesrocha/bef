@@ -73,3 +73,6 @@ class StaticPixBrCodeProvider:
 
     def verify_webhook(self, payload: bytes, signature: str) -> VerifiedWebhookEvent:
         raise ValueError("Static Pix BR Code nao utiliza webhooks.")
+
+    def get_payment_status(self, provider_payment_id: str) -> str:
+        return "pending"

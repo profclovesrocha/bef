@@ -1,0 +1,420 @@
+rules_version = '2';
+
+// ===============================================================
+// ONG CAINE — Cloud Firestore Security Rules (Standard Edition)
+// ===============================================================
+//
+// Architecture Note:
+// All Cloud Firestore reads and writes in this application are performed
+// exclusively server-side by the FastAPI backend (back/app/db/repository.py,
+// hosted via api/index.py on Vercel) using a Google Cloud Service Account
+// (google-cloud-firestore AsyncClient), which bypasses client Security Rules
+// by design.
+//
+// Neither the React frontend (front/) nor browser/anonymous Firebase clients
+// connect directly to Firestore. Consequently, every collection and the
+// catch-all fallback strictly enforce default-deny (`allow read, write: if false;`)
+// to eliminate any direct client-side attack surface, PII exposure, or quota abuse.
+//
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: donations
+// Document ID: UUID v4 string (DonationRecord.id)
+// Server Queries:
+//   - get(donation_id)
+//   - where("idempotency_key", "==", key).limit(1)
+//   - where("provider_payment_id", "==", pid).limit(1)
+//   - orderBy("created_at", DESC).limit(limit)
+//   - where("status", "==", "succeeded") + count/sum aggregation
+// Fields:
+//   - id: string (required, immutable, 1..64 chars)
+//   - amount_cents: int (required, immutable, 500..1000000)
+//   - currency: string (required, immutable, "brl")
+//   - provider: string (required, immutable, "asaas" | "static_pix")
+//   - provider_payment_id: string | null (optional/nullable, <= 128 chars)
+//   - idempotency_key: string (required, immutable, 1..128 chars)
+//   - status: string (required, "pending" | "succeeded" | "failed" | "expired")
+//   - donor_name: string | null (optional/nullable, <= 120 chars)
+//   - donor_doc_hash: string | null (optional/nullable, <= 128 chars, salted hash)
+//   - donor_doc_masked: string | null (optional/nullable, <= 32 chars)
+//   - donor_email_hash: string | null (optional/nullable, <= 128 chars, salted hash)
+//   - pix_copy_paste: string (required, 1..2000 chars)
+//   - qr_image_url: string | null (optional/nullable, http/https URL <= 1000 chars)
+//   - expires_at: timestamp | null (optional/nullable)
+//   - created_at: timestamp (required, immutable)
+//   - updated_at: timestamp (required)
+//
+// Collection: webhook_events
+// Document ID: Webhook event_id string (WebhookEventRecord.event_id)
+// Server Queries:
+//   - create(event_id) for idempotent deduplication
+// Fields:
+//   - event_id: string (required, immutable, 1..128 chars)
+//   - event_type: string (required, immutable, 1..128 chars)
+//   - processed_at: timestamp (required, immutable)
+//
+// Collection: contact_messages
+// Document ID: UUID v4 string (ContactMessageRecord.id)
+// Server Queries:
+//   - orderBy("created_at", DESC).limit(limit)
+// Fields:
+//   - id: string (required, immutable, 1..64 chars)
+//   - category: string (required, immutable, "alimentos" | "voluntariado" | "duvidas")
+//   - sender_name: string (required, immutable, 2..120 chars)
+//   - sender_contact_masked: string (required, immutable, 1..120 chars)
+//   - sender_contact_hash: string (required, immutable, 1..128 chars)
+//   - message: string (required, immutable, 10..2000 chars)
+//   - lgpd_consent: bool (required, immutable, true)
+//   - email_notified: bool (required, immutable)
+//   - created_at: timestamp (required, immutable)
+//
+// Collection: projects
+// Document ID: UUID v4 string (ProjectRecord.id)
+// Server Queries:
+//   - where("status", "==", "active").orderBy("display_order", ASC).orderBy("created_at", ASC)
+//   - orderBy("display_order", ASC).orderBy("created_at", ASC)
+//   - get(project_id)
+// Fields:
+//   - id: string (required, immutable, 1..64 chars)
+//   - title: string (required, 2..160 chars)
+//   - tag: string (required, 2..80 chars)
+//   - description: string (required, 5..2000 chars)
+//   - status: string (required, "active" | "archived")
+//   - display_order: int (required, 0..1000)
+//   - created_at: timestamp (required, immutable)
+//   - updated_at: timestamp (required)
+//
+// Collection: publications
+// Document ID: UUID v4 string (PublicationRecord.id)
+// Server Queries:
+//   - where("is_published", "==", true).orderBy("published_at", DESC).orderBy("created_at", DESC)
+//   - orderBy("created_at", DESC)
+//   - get(publication_id)
+// Fields:
+//   - id: string (required, immutable, 1..64 chars)
+//   - title: string (required, 2..180 chars)
+//   - category: string (required, 2..60 chars)
+//   - summary: string (required, 5..400 chars)
+//   - content: string (required, 10..10000 chars)
+//   - cover_image_url: string | null (optional/nullable, http/https URL <= 500 chars)
+//   - is_published: bool (required)
+//   - published_at: timestamp | null (optional/nullable)
+//   - created_at: timestamp (required, immutable)
+//   - updated_at: timestamp (required)
+//
+// Collection: system_state
+// Document ID: "projects_seeded"
+// Server Queries:
+//   - create("projects_seeded") once during repository initialization
+// Fields:
+//   - value: string (required, 1..64 chars)
+//   - seeded_at: timestamp (required, immutable)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request has a verified Firebase Auth context
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user owns the resource (for user-owned documents)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if user is owner based on document's uid field
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string length
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    // Validate optional string (if present, must be string and within length)
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() >= minLen &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    // Validate optional/nullable string (if present and non-null, must match bounds)
+    function isValidNullableString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() >= minLen &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate optional/nullable URL with max length
+    function isValidNullableUrl(field, maxLen) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        (isValidUrl(request.resource.data[field]) &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate ISO 8601 date string format (YYYY-MM-DDTHH:MM:SS)
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // Validate optional/nullable timestamp field
+    function isValidNullableTimestamp(field) {
+      return !(field in request.resource.data) ||
+        request.resource.data[field] == null ||
+        request.resource.data[field] is timestamp;
+    }
+
+    // Validate that a string path is correctly scoped to the user's ID
+    function isScopedPath(path) {
+      return path is string && path.matches("^users/" + request.auth.uid + "/.*");
+    }
+
+    // Validate that a numeric field is positive
+    function isPositive(field) {
+      return request.resource.data[field] is number && request.resource.data[field] > 0;
+    }
+
+    // Validate that a list enforces size limits
+    function isValidList(list, maxSize) {
+      return list is list && list.size() <= maxSize;
+    }
+
+    // Validate that a map contains only allowed keys
+    function isValidMap(mapData, allowedKeys) {
+      return mapData is map && mapData.keys().hasOnly(allowedKeys);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate that a timestamp is recent (within the last 5 minutes)
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators (Schema & Invariant Reference)
+    // ===============================================================
+    // Note: All client operations are denied below (`if false;`), because
+    // only the FastAPI backend Service Account accesses Firestore.
+    // These domain validators document and enforce the exact schema contract
+    // if any controlled client access were ever introduced in the future
+    // (always paired with authentication, authorization, and update immutability).
+
+    function isValidDonation(data) {
+      let allowed = [
+        'id', 'amount_cents', 'currency', 'provider', 'provider_payment_id',
+        'idempotency_key', 'status', 'donor_name', 'donor_doc_hash',
+        'donor_doc_masked', 'donor_email_hash', 'pix_copy_paste',
+        'qr_image_url', 'expires_at', 'created_at', 'updated_at'
+      ];
+      let required = [
+        'id', 'amount_cents', 'currency', 'provider', 'idempotency_key',
+        'status', 'pix_copy_paste', 'created_at', 'updated_at'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(required) &&
+        validStringLength('id', 1, 64) &&
+        data.amount_cents is int &&
+        data.amount_cents >= 500 &&
+        data.amount_cents <= 1000000 &&
+        data.currency == 'brl' &&
+        data.provider in ['asaas', 'static_pix'] &&
+        isValidNullableString('provider_payment_id', 1, 128) &&
+        validStringLength('idempotency_key', 1, 128) &&
+        data.status in ['pending', 'succeeded', 'failed', 'expired'] &&
+        isValidNullableString('donor_name', 1, 120) &&
+        isValidNullableString('donor_doc_hash', 1, 128) &&
+        isValidNullableString('donor_doc_masked', 1, 32) &&
+        isValidNullableString('donor_email_hash', 1, 128) &&
+        validStringLength('pix_copy_paste', 1, 2000) &&
+        isValidNullableUrl('qr_image_url', 1000) &&
+        isValidNullableTimestamp('expires_at') &&
+        data.created_at is timestamp &&
+        data.updated_at is timestamp;
+    }
+
+    function isValidWebhookEvent(data) {
+      let allowed = ['event_id', 'event_type', 'processed_at'];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(allowed) &&
+        validStringLength('event_id', 1, 128) &&
+        validStringLength('event_type', 1, 128) &&
+        data.processed_at is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      let allowed = [
+        'id', 'category', 'sender_name', 'sender_contact_masked',
+        'sender_contact_hash', 'message', 'lgpd_consent',
+        'email_notified', 'created_at'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(allowed) &&
+        validStringLength('id', 1, 64) &&
+        data.category in ['alimentos', 'voluntariado', 'duvidas'] &&
+        validStringLength('sender_name', 2, 120) &&
+        validStringLength('sender_contact_masked', 1, 120) &&
+        validStringLength('sender_contact_hash', 1, 128) &&
+        validStringLength('message', 10, 2000) &&
+        data.lgpd_consent is bool &&
+        data.lgpd_consent == true &&
+        data.email_notified is bool &&
+        data.created_at is timestamp;
+    }
+
+    function isValidProject(data) {
+      let allowed = [
+        'id', 'title', 'tag', 'description', 'status',
+        'display_order', 'created_at', 'updated_at'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(allowed) &&
+        validStringLength('id', 1, 64) &&
+        validStringLength('title', 2, 160) &&
+        validStringLength('tag', 2, 80) &&
+        validStringLength('description', 5, 2000) &&
+        data.status in ['active', 'archived'] &&
+        data.display_order is int &&
+        data.display_order >= 0 &&
+        data.display_order <= 1000 &&
+        data.created_at is timestamp &&
+        data.updated_at is timestamp;
+    }
+
+    function isValidPublication(data) {
+      let allowed = [
+        'id', 'title', 'category', 'summary', 'content',
+        'cover_image_url', 'is_published', 'published_at',
+        'created_at', 'updated_at'
+      ];
+      let required = [
+        'id', 'title', 'category', 'summary', 'content',
+        'is_published', 'created_at', 'updated_at'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(required) &&
+        validStringLength('id', 1, 64) &&
+        validStringLength('title', 2, 180) &&
+        validStringLength('category', 2, 60) &&
+        validStringLength('summary', 5, 400) &&
+        validStringLength('content', 10, 10000) &&
+        isValidNullableUrl('cover_image_url', 500) &&
+        data.is_published is bool &&
+        isValidNullableTimestamp('published_at') &&
+        data.created_at is timestamp &&
+        data.updated_at is timestamp;
+    }
+
+    function isValidSystemState(data) {
+      let allowed = ['value', 'seeded_at'];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(allowed) &&
+        validStringLength('value', 1, 64) &&
+        data.seeded_at is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules (Strict Default-Deny — Server-Side Access Only)
+    // ===============================================================
+
+    // Pix donations (contains donor_name and salted PII hashes)
+    // Validator contract: isValidDonation(request.resource.data)
+    // Immutable on update: id, amount_cents, currency, provider, idempotency_key, created_at
+    match /donations/{donationId} {
+      allow read, write: if false;
+    }
+
+    // Payment webhook deduplication records
+    // Validator contract: isValidWebhookEvent(request.resource.data)
+    match /webhook_events/{eventId} {
+      allow read, write: if false;
+    }
+
+    // LGPD-minimized contact messages (contains sender_name and masked/hashed contact)
+    // Validator contract: isValidContactMessage(request.resource.data)
+    match /contact_messages/{messageId} {
+      allow read, write: if false;
+    }
+
+    // Social projects (served to clients exclusively via FastAPI /api/v1/projects)
+    // Validator contract: isValidProject(request.resource.data)
+    // Immutable on update: id, created_at
+    match /projects/{projectId} {
+      allow read, write: if false;
+    }
+
+    // Publications / news posts (served to clients exclusively via FastAPI /api/v1/publications)
+    // Validator contract: isValidPublication(request.resource.data)
+    // Immutable on update: id, created_at
+    match /publications/{publicationId} {
+      allow read, write: if false;
+    }
+
+    // Internal bootstrap/seeding markers
+    // Validator contract: isValidSystemState(request.resource.data)
+    match /system_state/{stateId} {
+      allow read, write: if false;
+    }
+
+    // Catch-all default deny for any other collection or subcollection
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

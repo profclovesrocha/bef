@@ -28,6 +28,7 @@ class VerifiedWebhookEvent:
     event_id: str
     event_type: str
     provider_payment_id: str | None
+    alternate_payment_id: str | None = None
 
 
 class PaymentGateway(Protocol):
@@ -36,3 +37,5 @@ class PaymentGateway(Protocol):
     def create_pix_charge(self, request: PixChargeRequest) -> PixChargeResult: ...
 
     def verify_webhook(self, payload: bytes, signature: str) -> VerifiedWebhookEvent: ...
+
+    def get_payment_status(self, provider_payment_id: str) -> str: ...

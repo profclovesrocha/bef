@@ -67,7 +67,7 @@ describe('Accessibility, Focus Management & Frontend Security', () => {
           status: 'pending',
           amount_cents: 2000,
           currency: 'brl',
-          provider: 'stripe',
+          provider: 'asaas',
           pix_copy_paste: '000201SAFEPIX',
           qr_image_url: 'https://evil.example.com/tracker.png',
         }),

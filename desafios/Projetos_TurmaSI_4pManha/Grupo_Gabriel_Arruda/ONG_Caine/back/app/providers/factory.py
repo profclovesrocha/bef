@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-import stripe
-
 from app.core.config import Settings
+from app.providers.asaas_pix import AsaasPixProvider
 from app.providers.payment_port import PaymentGateway
 from app.providers.static_pix_brcode import StaticPixBrCodeProvider
-from app.providers.stripe_pix import StripePixProvider
 
 
 def build_static_pix_gateway(settings: Settings) -> StaticPixBrCodeProvider:
@@ -21,13 +19,13 @@ def build_payment_gateway(settings: Settings) -> PaymentGateway:
     """Instantiate the configured Pix payment provider, falling back to PIX_KEY if set."""
     if settings.payment_provider == "static_pix":
         return build_static_pix_gateway(settings)
-    if settings.stripe_secret_key.strip():
-        client = stripe.StripeClient(settings.stripe_secret_key)
-        return StripePixProvider(
-            client=client,
-            webhook_secret=settings.stripe_webhook_secret,
-            expires_seconds=settings.stripe_pix_expires_seconds,
+    if settings.asaas_api_key.strip():
+        return AsaasPixProvider(
+            api_key=settings.asaas_api_key,
+            webhook_token=settings.asaas_webhook_token,
+            base_url=settings.resolved_asaas_base_url,
+            user_agent=settings.asaas_user_agent,
         )
     if settings.pix_key.strip():
         return build_static_pix_gateway(settings)
-    raise ValueError("Pagamento Pix nao configurado: defina STRIPE_SECRET_KEY ou PIX_KEY.")
+    raise ValueError("Pagamento Pix nao configurado: defina ASAAS_API_KEY ou PIX_KEY.")

@@ -17,3 +17,4 @@ back/Dockerfile
 back/*.db
 front/Dockerfile
 front/node_modules
+api/node_modules

@@ -25,7 +25,7 @@ class PreToolGuardTests(unittest.TestCase):
             {
                 "toolCall": {
                     "name": "write_file",
-                    "args": {"Path": "/repo/back/.env", "Content": "STRIPE_SECRET_KEY=x"},
+                    "args": {"Path": "/repo/back/.env", "Content": "ASAAS_API_KEY=x"},
                 }
             }
         )
@@ -35,14 +35,14 @@ class PreToolGuardTests(unittest.TestCase):
             {
                 "toolCall": {
                     "name": "write_file",
-                    "args": {"Path": "/repo/back/.env.example", "Content": "STRIPE_SECRET_KEY="},
+                    "args": {"Path": "/repo/back/.env.example", "Content": "ASAAS_API_KEY="},
                 }
             }
         )
         self.assertEqual(allowed["decision"], "allow")
 
-    def test_denies_stripe_secrets_in_source_code(self) -> None:
-        secret = "sk_" + "live_" + "1234567890abcdef"
+    def test_denies_payment_secrets_in_source_code(self) -> None:
+        secret = "$" + "aact_prod_" + "1234567890abcdef"
         result = evaluate_tool_call(
             {
                 "toolCall": {

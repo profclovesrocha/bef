@@ -20,13 +20,22 @@ def main() -> None:
         "/api/v1/health",
         "/api/v1/donations/pix",
         "/api/v1/donations/{donation_id}/status",
-        "/api/v1/webhooks/stripe",
+        "/api/v1/webhooks/asaas",
         "/api/v1/contact",
         "/api/v1/org/info",
+        "/api/v1/projects",
+        "/api/v1/publications",
         "/api/v1/transparency/summary",
+        "/api/v1/admin/system-status",
         "/api/v1/admin/messages",
         "/api/v1/admin/donations",
         "/api/v1/admin/donations/{donation_id}/confirm",
+        "/api/v1/admin/donations/{donation_id}/reject",
+        "/api/v1/admin/donations/{donation_id}/sync",
+        "/api/v1/admin/projects",
+        "/api/v1/admin/projects/{project_id}",
+        "/api/v1/admin/publications",
+        "/api/v1/admin/publications/{publication_id}",
     }
     missing = required_paths - paths
     if missing:
