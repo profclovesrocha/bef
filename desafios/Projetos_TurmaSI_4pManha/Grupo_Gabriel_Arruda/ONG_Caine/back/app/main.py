@@ -1,3 +1,5 @@
+# Responsabilidade da pasta: inicializa a aplicação FastAPI e conecta configuração, banco e rotas.
+# Responsabilidade: monta FastAPI, conecta serviços, rotas e proteções HTTP.
 from __future__ import annotations
 
 import logging
@@ -33,6 +35,9 @@ from app.db.repository import DatabaseRepository, FirestoreRepository
 logger = logging.getLogger(__name__)
 
 
+# Seleciona repositório injetado, armazenamento de teste ou Firestore conforme configuração.
+# _resolve_repository: função; recebe cfg (Settings), db (DatabaseRepository | None); retorna
+# DatabaseRepository.
 def _resolve_repository(cfg: Settings, db: DatabaseRepository | None) -> DatabaseRepository:
     if db is not None:
         return db
@@ -46,6 +51,7 @@ def _resolve_repository(cfg: Settings, db: DatabaseRepository | None) -> Databas
     return FirestoreRepository(cfg)
 
 
+# Cria uma aplicação mínima que responde 503 quando a inicialização Vercel falha.
 def _create_degraded_app(exc: Exception) -> FastAPI:
     if isinstance(exc, ValidationError):
         fields = ", ".join(str(err.get("loc", ("config",))[-1]) for err in exc.errors())
@@ -58,6 +64,7 @@ def _create_degraded_app(exc: Exception) -> FastAPI:
     logger.error("API startup degraded on Vercel: %s", detail)
     fallback = FastAPI(title="ONG CAINE API (Degraded)")
 
+# Responde a qualquer caminho com diagnóstico seguro do modo degradado.
     @fallback.api_route(
         "/{full_path:path}",
         methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -71,6 +78,10 @@ def _create_degraded_app(exc: Exception) -> FastAPI:
     return fallback
 
 
+# Valida configurações e compõe middleware, dependências, ciclo de vida e rotas da API.
+# Recebe configurações/repositório opcionais para permitir injeção e testes.
+# create_app: função; recebe settings (Settings | None), db (DatabaseRepository | None); retorna
+# FastAPI.
 def create_app(
     settings: Settings | None = None,
     db: DatabaseRepository | None = None,
@@ -80,6 +91,7 @@ def create_app(
     configure_logging()
     repo = _resolve_repository(cfg, db)
 
+# Inicializa o repositório antes de servir requisições e o fecha ao encerrar a aplicação.
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         await repo.ensure_ready()
@@ -98,6 +110,9 @@ def create_app(
     app.state.settings = cfg
     app.state.db = repo
 
+# Registra o tipo da falha inesperada e retorna resposta genérica sem expor detalhes internos.
+# unhandled_exception_handler: função assíncrona; recebe _request (Request), exc (Exception);
+# retorna JSONResponse.
     @app.exception_handler(Exception)
     async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSONResponse:
         logger.error("Unhandled API exception: %s", type(exc).__name__)
@@ -128,6 +143,7 @@ def create_app(
     return app
 
 
+# Cria a aplicação normal ou converte falhas de inicialização em modo degradado na Vercel.
 def _create_entrypoint_app() -> FastAPI:
     if os.getenv("VERCEL") == "1":
         try:

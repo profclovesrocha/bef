@@ -15,3 +15,7 @@ Itens identificados automaticamente durante desenvolvimento, revisão e auditori
 | IMP-009 | Segurança/Vercel | Permitir imagens `https:` na CSP `img-src` de `vercel.json` para suportar `cover_image_url` (`https://`) em publicações sem bloqueio em produção | Média | Concluído |
 | IMP-010 | Front-end/Testes | Eliminar warnings de `act(...)` em `App.test.jsx` e `OngPages.test.jsx` causados por `fetch` assíncrono inicial em `FeatureFlagsProvider` e `Projetos` | Baixa | Pendente |
 | IMP-011 | Pagamentos/Asaas | Chave Pix EVP na conta Asaas para QR Code dinâmico e liquidação regular | Baixa | Concluído (EVP ativa) |
+| IMP-012 | Qualidade/Documentação | Adicionar checagem estática para impedir comentários placeholder genéricos em arquivos de produção | Baixa | Pendente |
+| IMP-013 | DevOps/Docker | Iniciar Firestore Emulator local e permitir portas de host configuráveis para execução multiplataforma | Média | Concluído |
+| IMP-014 | Qualidade/Documentação | Validar periodicamente rotas, funcionalidades e comandos do README contra o código e os manifests | Média | Concluído nesta atualização |
+| IMP-015 | Segurança/Back-end | Usar armazenamento compartilhado para contadores de rate limit e manter a proteção contra força bruta entre processos/instâncias serverless | Alta | Pendente |

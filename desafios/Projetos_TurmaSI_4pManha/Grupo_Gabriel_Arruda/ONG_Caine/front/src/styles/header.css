@@ -1,3 +1,7 @@
+/* Responsabilidade da pasta: define a aparência, responsividade e estados visuais. */
+/* Responsabilidade deste arquivo: define os estilos relacionados a header. */
+
+/* Seletor .header: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header {
   position: sticky;
   top: 0;
@@ -8,11 +12,13 @@
 
 /* ---------- Barra de acessibilidade e preferências ---------- */
 
+/* Seletor .header__utility: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__utility {
   background: var(--surface-alt);
   border-bottom: 1px solid var(--border);
 }
 
+/* Seletor .header__utility-inner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__utility-inner {
   display: flex;
   align-items: center;
@@ -25,12 +31,14 @@
   padding: 6px clamp(16px, 3.4vw, 48px);
 }
 
+/* Seletor .header__pref-group: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__pref-group {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
+/* Seletor .header__pref-btn: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__pref-btn {
   display: inline-flex;
   align-items: center;
@@ -50,15 +58,18 @@
   cursor: pointer;
 }
 
+/* Seletor .header__pref-btn:hover:not(:disabled): estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__pref-btn:hover:not(:disabled) {
   border-color: var(--link-accent);
 }
 
+/* Seletor .header__pref-btn:disabled: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__pref-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
+/* Seletor .header__pref-scale: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__pref-scale {
   font-size: 12px;
   font-weight: 600;
@@ -67,6 +78,7 @@
   text-align: center;
 }
 
+/* Seletor .header__lang-label: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__lang-label {
   display: inline-flex;
   align-items: center;
@@ -76,6 +88,7 @@
   color: var(--heading);
 }
 
+/* Seletor .header__lang-select: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__lang-select {
   min-height: 32px;
   padding: 2px 10px;
@@ -89,6 +102,7 @@
   cursor: pointer;
 }
 
+/* Seletor .header__inner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__inner {
   display: flex;
   align-items: center;
@@ -103,24 +117,28 @@
 
 /* ---------- Logotipo ---------- */
 
+/* Seletor .logo: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .logo {
   display: inline-flex;
   align-items: center;
   gap: 12px;
 }
 
+/* Seletor .logo__mark: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .logo__mark {
   width: 56px;
   height: 56px;
   flex: none;
 }
 
+/* Seletor .logo__text: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .logo__text {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
+/* Seletor .logo__wordmark: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .logo__wordmark {
   font-size: 1.7rem;
   font-weight: 800;
@@ -128,14 +146,17 @@
   letter-spacing: -0.02em;
 }
 
+/* Seletor .logo__ong: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .logo__ong {
   color: var(--heading);
 }
 
+/* Seletor .logo__caine: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .logo__caine {
   color: var(--red-accent);
 }
 
+/* Seletor .logo__tagline: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .logo__tagline {
   font-size: 0.68rem;
   font-weight: 700;
@@ -146,6 +167,7 @@
 
 /* ---------- Menu ---------- */
 
+/* Seletor .header__menu: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__menu {
   display: flex;
   align-items: center;
@@ -155,6 +177,7 @@
   min-width: 0;
 }
 
+/* Seletor .header__nav ul: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__nav ul {
   display: flex;
   align-items: center;
@@ -162,6 +185,7 @@
   gap: clamp(12px, 1.8vw, 32px);
 }
 
+/* Seletor .nav-link: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .nav-link {
   position: relative;
   display: inline-flex;
@@ -174,14 +198,17 @@
   white-space: nowrap;
 }
 
+/* Seletor .nav-link.is-disabled: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .nav-link.is-disabled {
   cursor: default;
 }
 
+/* Seletor .nav-link.is-active: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .nav-link.is-active {
   color: var(--alert-text);
 }
 
+/* Seletor .nav-link.is-active::after: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .nav-link.is-active::after {
   content: '';
   position: absolute;
@@ -193,6 +220,7 @@
   background: var(--red-accent);
 }
 
+/* Seletor .header__cta: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__cta {
   min-height: 48px;
   padding: 0 28px;
@@ -200,37 +228,45 @@
   white-space: nowrap;
 }
 
+/* Seletor .header__toggle: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .header__toggle {
   display: none;
 }
 
 /* ---------- Mobile ---------- */
 
+/* @media (max-width: 1120px): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (max-width: 1120px) {
+/* Seletor .header__utility-inner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__utility-inner {
     justify-content: space-between;
     gap: 6px 10px;
   }
 
+/* Seletor .header__inner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__inner {
     min-height: 72px;
     flex-wrap: wrap;
   }
 
+/* Seletor .logo__mark: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .logo__mark {
     width: 46px;
     height: 46px;
   }
 
+/* Seletor .logo__wordmark: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .logo__wordmark {
     font-size: 1.4rem;
   }
 
+/* Seletor .logo__tagline: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .logo__tagline {
     font-size: 0.6rem;
     white-space: normal;
   }
 
+/* Seletor .header__toggle: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__toggle {
     display: inline-flex;
     flex-direction: column;
@@ -245,6 +281,7 @@
     cursor: pointer;
   }
 
+/* Seletor .header__toggle span: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__toggle span {
     display: block;
     height: 2px;
@@ -252,6 +289,7 @@
     background: var(--heading);
   }
 
+/* Seletor .header__menu: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__menu {
     display: none;
     flex-basis: 100%;
@@ -261,26 +299,31 @@
     padding: 8px 0 16px;
   }
 
+/* Seletor .header__menu.is-open: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__menu.is-open {
     display: flex;
   }
 
+/* Seletor .header__nav ul: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__nav ul {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
   }
 
+/* Seletor .header__nav li + li: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__nav li + li {
     border-top: 1px solid var(--border);
   }
 
+/* Seletor .nav-link: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .nav-link {
     display: block;
     padding: 16px 4px;
     font-size: 1rem;
   }
 
+/* Seletor .nav-link.is-active::after: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .nav-link.is-active::after {
     left: 0;
     right: auto;
@@ -288,44 +331,54 @@
     width: 36px;
   }
 
+/* Seletor .header__cta: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__cta {
     width: 100%;
   }
 }
 
+/* @media (max-width: 420px): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (max-width: 420px) {
+/* Seletor .header__utility-inner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__utility-inner {
     padding-inline: 12px;
   }
 
+/* Seletor .header__inner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__inner {
     gap: 12px;
     padding-inline: 14px;
   }
 
+/* Seletor .logo: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .logo {
     gap: 8px;
     min-width: 0;
   }
 
+/* Seletor .logo__mark: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .logo__mark {
     width: 38px;
     height: 38px;
   }
 
+/* Seletor .logo__wordmark: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .logo__wordmark {
     font-size: 1.15rem;
   }
 
+/* Seletor .logo__tagline: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .logo__tagline {
     font-size: 0.55rem;
   }
 
+/* Seletor .header__pref-btn: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__pref-btn {
     padding: 4px 8px;
     font-size: 12px;
   }
 
+/* Seletor .header__lang-label span: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .header__lang-label span {
     display: none;
   }

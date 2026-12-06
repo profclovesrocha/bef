@@ -1,3 +1,5 @@
+# Responsabilidade da pasta: contém testes unitários, de integração e de segurança do back-end.
+# Responsabilidade: verifica limites, headers e validação de entradas HTTP.
 import importlib
 import json
 import sys
@@ -11,6 +13,7 @@ from app.db.memory_repository import InMemoryRepository
 from app.main import create_app
 
 
+# _dummy_sa_json: função; não recebe argumentos externos; retorna str.
 def _dummy_sa_json() -> str:
     return json.dumps(
         {
@@ -22,6 +25,8 @@ def _dummy_sa_json() -> str:
     )
 
 
+# test_production_safety_rejects_default_or_missing_secrets: função; não recebe argumentos
+# externos; retorna None.
 def test_production_safety_rejects_default_or_missing_secrets() -> None:
     with pytest.raises(RuntimeError, match="PII_HASH_SALT"):
         create_app(
@@ -50,6 +55,8 @@ def test_production_safety_rejects_default_or_missing_secrets() -> None:
         )
 
 
+# test_request_size_limit_returns_413: função assíncrona; não recebe argumentos externos;
+# retorna None.
 async def test_request_size_limit_returns_413() -> None:
     settings = Settings(
         app_env="test",
@@ -69,6 +76,8 @@ async def test_request_size_limit_returns_413() -> None:
         await app.state.db.close()
 
 
+# test_rate_limit_is_actually_enforced_with_429: função assíncrona; não recebe argumentos
+# externos; retorna None.
 async def test_rate_limit_is_actually_enforced_with_429() -> None:
     settings = Settings(
         app_env="test",
@@ -91,6 +100,40 @@ async def test_rate_limit_is_actually_enforced_with_429() -> None:
         await app.state.db.close()
 
 
+# test_admin_authentication_failures_are_rate_limited_across_routes: função assíncrona; não
+# recebe argumentos externos; retorna None.
+async def test_admin_authentication_failures_are_rate_limited_across_routes() -> None:
+    settings = Settings(
+        app_env="test",
+        admin_api_key="test-admin-key-1234567890",
+        pii_hash_salt="test-salt-1234567890",
+    )
+    app = create_app(settings=settings)
+    try:
+        async with AsyncClient(
+            transport=ASGITransport(app=app),
+            base_url="http://testserver",
+        ) as client:
+            for _ in range(5):
+                response = await client.get(
+                    "/api/v1/admin/messages",
+                    headers={"X-Admin-Key": "invalid"},
+                )
+                assert response.status_code == 401
+
+            blocked = await client.get(
+                "/api/v1/admin/donations",
+                headers={"X-Admin-Key": settings.admin_api_key},
+            )
+            assert blocked.status_code == 429
+            assert blocked.headers["Retry-After"] == "60"
+    finally:
+        await app.state.db.close()
+
+
+# test_hsts_header_present_in_production_and_errors_sanitized: função assíncrona; não recebe
+# argumentos externos;
+# retorna None.
 async def test_hsts_header_present_in_production_and_errors_sanitized() -> None:
     settings = Settings(
         app_env="production",
@@ -103,6 +146,7 @@ async def test_hsts_header_present_in_production_and_errors_sanitized() -> None:
     )
     app = create_app(settings=settings, db=InMemoryRepository())
 
+# _boom: função assíncrona; não recebe argumentos externos; retorna None.
     @app.get("/api/v1/_boom_test")
     async def _boom() -> None:
         raise RuntimeError("sensitive internal stack trace")
@@ -123,6 +167,8 @@ async def test_hsts_header_present_in_production_and_errors_sanitized() -> None:
         await app.state.db.close()
 
 
+# test_vercel_env_exports_app_with_firebase_settings: função; recebe o fixture monkeypatch;
+# retorna None.
 def test_vercel_env_exports_app_with_firebase_settings(monkeypatch) -> None:
     monkeypatch.setenv("VERCEL", "1")
     monkeypatch.setenv("APP_ENV", "production")

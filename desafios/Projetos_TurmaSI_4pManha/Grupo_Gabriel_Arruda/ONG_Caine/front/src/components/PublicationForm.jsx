@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: define componentes React reutilizáveis da interface.
+// Responsabilidade: coleta conteúdo editorial e valida HTTPS antes do envio.
+
 import { useState } from 'react';
 import { isSafeHttpsUrl } from '../utils/formatters';
 
@@ -10,6 +13,7 @@ const EMPTY_FORM = {
   is_published: true,
 };
 
+// buildInitialState: Recebe o registro opcional; cria o estado inicial do formulário administrativo.
 function buildInitialState(initialPublication) {
   if (!initialPublication) return EMPTY_FORM;
   return {
@@ -26,6 +30,7 @@ function buildInitialState(initialPublication) {
  * Accessible form for creating or editing an NGO publication.
  * Pass key={initialPublication?.id || 'new'} when switching between publications.
  */
+// PublicationForm: Gerencia criação/edição de publicações e envia os dados ao painel administrativo.
 export default function PublicationForm({
   initialPublication,
   onSave,
@@ -37,6 +42,7 @@ export default function PublicationForm({
   const [form, setForm] = useState(() => buildInitialState(initialPublication));
   const [formError, setFormError] = useState('');
 
+// handleSubmit: Recebe o envio do formulário, valida CPF/valor e cria a cobrança Pix.
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError('');

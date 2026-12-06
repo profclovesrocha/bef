@@ -1,3 +1,5 @@
+# Responsabilidade da pasta: implementa guardrails locais de edição, testes e encerramento.
+# Responsabilidade deste arquivo: implementa a parte correspondente de post_edit_lint.
 from __future__ import annotations
 
 import json
@@ -8,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 
+# run_incremental_lint: função; recebe payload (dict[str, Any]); retorna None.
 def run_incremental_lint(payload: dict[str, Any]) -> None:
     """Run fast, quiet lint checks on modified Python/JS files without blocking output contract."""
     tool_call = payload.get("toolCall") or {}
@@ -31,6 +34,7 @@ def run_incremental_lint(payload: dict[str, Any]) -> None:
             )
 
 
+# main: função; recebe nenhum; retorna None.
 def main() -> None:
     try:
         payload = json.loads(sys.stdin.read() or "{}")

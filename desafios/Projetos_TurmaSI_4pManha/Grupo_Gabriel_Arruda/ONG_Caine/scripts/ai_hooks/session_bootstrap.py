@@ -1,3 +1,5 @@
+# Responsabilidade da pasta: implementa guardrails locais de edição, testes e encerramento.
+# Responsabilidade deste arquivo: implementa a parte correspondente de session_bootstrap.
 from __future__ import annotations
 
 import json
@@ -6,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 
+# build_bootstrap_payload: função; recebe cwd (str); retorna dict[str, Any].
 def build_bootstrap_payload(cwd: str) -> dict[str, Any]:
     """Read compact STATUS.md summary to bootstrap new AI sessions cheaply."""
     status_file = Path(cwd) / "docs" / "workflow" / "STATUS.md"
@@ -27,6 +30,7 @@ def build_bootstrap_payload(cwd: str) -> dict[str, Any]:
     }
 
 
+# main: função; recebe nenhum; retorna None.
 def main() -> None:
     try:
         payload = json.loads(sys.stdin.read() or "{}")

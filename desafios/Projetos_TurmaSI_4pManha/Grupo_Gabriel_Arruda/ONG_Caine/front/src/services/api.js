@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: centraliza chamadas HTTP e integração com a API.
+// Responsabilidade: centraliza HTTP, tratamento de erros e operações públicas/administrativas.
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 
 export const DEFAULT_FEATURE_FLAGS = {
@@ -6,6 +9,7 @@ export const DEFAULT_FEATURE_FLAGS = {
   'asaas-pix-enabled': true,
 };
 
+// generateIdempotencyKey: Gera uma chave única para impedir o processamento duplicado da doação.
 function generateIdempotencyKey() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
@@ -22,6 +26,7 @@ export class ApiError extends Error {
   }
 }
 
+// classifyErrorCode: Classifica o status HTTP e a mensagem da API em um código de erro traduzível.
 function classifyErrorCode(status, rawMessage = '', firstDetail = null) {
   const loc = Array.isArray(firstDetail?.loc) ? firstDetail.loc.map(String) : [];
   const type = String(firstDetail?.type || '');
@@ -58,6 +63,7 @@ function classifyErrorCode(status, rawMessage = '', firstDetail = null) {
   return '';
 }
 
+// getTranslatedApiError: Recebe um erro da API e as traduções atuais; retorna a mensagem correta ao usuário.
 export function getTranslatedApiError(err, t, scope = 'pix') {
   const rawMessage = err instanceof Error ? err.message : '';
   const code = err?.code || classifyErrorCode(err?.status || 0, rawMessage);
@@ -83,6 +89,7 @@ export function getTranslatedApiError(err, t, scope = 'pix') {
   return t?.[scope]?.errGeneric || t?.apiErrors?.generic || 'Erro inesperado.';
 }
 
+// parseError: Lê o JSON ou texto de uma resposta HTTP com falha; retorna uma instância ApiError.
 async function parseError(response, fallbackMessage) {
   try {
     const data = await response.json();
@@ -113,6 +120,7 @@ async function parseError(response, fallbackMessage) {
   });
 }
 
+// requestJson: Executa uma requisição fetch e converte respostas válidas em JSON ou respostas inválidas em ApiError.
 async function requestJson(path, options, fallbackMessage) {
   const response = await fetch(`${API_BASE}${path}`, options);
   if (!response.ok) {
@@ -121,6 +129,7 @@ async function requestJson(path, options, fallbackMessage) {
   return response.json();
 }
 
+// adminRequest: Monta uma requisição administrativa autenticada por X-Admin-Key e envia o payload opcional.
 function adminRequest(path, adminKey, { method = 'GET', payload } = {}, fallbackMessage) {
   const headers = { 'X-Admin-Key': adminKey };
   const init = { method, headers };
@@ -131,6 +140,7 @@ function adminRequest(path, adminKey, { method = 'GET', payload } = {}, fallback
   return requestJson(path, init, fallbackMessage);
 }
 
+// fetchFeatureFlags: Consulta os feature flags; retorna os flags padrão mais os valores recebidos e a origem.
 export async function fetchFeatureFlags() {
   try {
     const response = await fetch(`${API_BASE}/api/flags`);
@@ -151,6 +161,7 @@ export async function fetchFeatureFlags() {
   }
 }
 
+// createPixDonation: Recebe dados da doação; cria a cobrança Pix e retorna a resposta da API.
 export function createPixDonation(payload) {
   return requestJson(
     '/api/v1/donations/pix',
@@ -166,6 +177,7 @@ export function createPixDonation(payload) {
   );
 }
 
+// fetchDonationStatus: Recebe o ID da doação; consulta e retorna seu status atual.
 export function fetchDonationStatus(donationId) {
   return requestJson(
     `/api/v1/donations/${donationId}/status`,
@@ -174,6 +186,7 @@ export function fetchDonationStatus(donationId) {
   );
 }
 
+// submitContactMessage: Recebe os dados validados do formulário; envia a mensagem e retorna a resposta.
 export function submitContactMessage(payload) {
   return requestJson(
     '/api/v1/contact',
@@ -186,10 +199,12 @@ export function submitContactMessage(payload) {
   );
 }
 
+// fetchOrgInfo: Busca as informações públicas da ONG; retorna o objeto recebido da API.
 export function fetchOrgInfo() {
   return requestJson('/api/v1/org/info', undefined, 'Erro ao carregar informações da ONG.');
 }
 
+// fetchTransparencySummary: Busca o resumo público de transparência; retorna os dados financeiros divulgados.
 export function fetchTransparencySummary() {
   return requestJson(
     '/api/v1/transparency/summary',
@@ -198,14 +213,17 @@ export function fetchTransparencySummary() {
   );
 }
 
+// fetchPublicProjects: Busca os projetos públicos; retorna a lista recebida da API.
 export function fetchPublicProjects() {
   return requestJson('/api/v1/projects', undefined, 'Erro ao carregar projetos.');
 }
 
+// fetchPublicPublications: Busca as publicações públicas; retorna a lista recebida da API.
 export function fetchPublicPublications() {
   return requestJson('/api/v1/publications', undefined, 'Erro ao carregar publicações.');
 }
 
+// Consulta o status operacional do sistema usando a chave administrativa.
 export function fetchAdminSystemStatus(adminKey) {
   return adminRequest(
     '/api/v1/admin/system-status',
@@ -215,14 +233,17 @@ export function fetchAdminSystemStatus(adminKey) {
   );
 }
 
+// Lista mensagens de contato disponíveis no painel administrativo.
 export function fetchAdminMessages(adminKey) {
   return adminRequest('/api/v1/admin/messages', adminKey, {}, 'Falha ao carregar mensagens.');
 }
 
+// Lista doações para revisão e acompanhamento no painel administrativo.
 export function fetchAdminDonations(adminKey) {
   return adminRequest('/api/v1/admin/donations', adminKey, {}, 'Falha ao carregar doações.');
 }
 
+// Confirma manualmente uma doação Pix estática e retorna o registro atualizado.
 export function confirmStaticPixDonation(donationId, adminKey) {
   return adminRequest(
     `/api/v1/admin/donations/${donationId}/confirm`,
@@ -232,6 +253,7 @@ export function confirmStaticPixDonation(donationId, adminKey) {
   );
 }
 
+// Rejeita manualmente uma doação Pix estática e retorna o registro atualizado.
 export function rejectStaticPixDonation(donationId, adminKey) {
   return adminRequest(
     `/api/v1/admin/donations/${donationId}/reject`,
@@ -241,6 +263,7 @@ export function rejectStaticPixDonation(donationId, adminKey) {
   );
 }
 
+// Consulta/sincroniza no Asaas o estado do pagamento vinculado à doação informada.
 export function syncAsaasDonation(donationId, adminKey) {
   return adminRequest(
     `/api/v1/admin/donations/${donationId}/sync`,
@@ -250,10 +273,12 @@ export function syncAsaasDonation(donationId, adminKey) {
   );
 }
 
+// Lista todos os projetos disponíveis para gestão administrativa.
 export function fetchAdminProjects(adminKey) {
   return adminRequest('/api/v1/admin/projects', adminKey, {}, 'Falha ao carregar projetos.');
 }
 
+// Envia os dados do novo projeto autenticando a solicitação com a chave administrativa.
 export function createAdminProject(payload, adminKey) {
   return adminRequest(
     '/api/v1/admin/projects',
@@ -263,6 +288,7 @@ export function createAdminProject(payload, adminKey) {
   );
 }
 
+// Atualiza parcialmente o projeto identificado e retorna o registro atualizado.
 export function updateAdminProject(id, payload, adminKey) {
   return adminRequest(
     `/api/v1/admin/projects/${id}`,
@@ -272,6 +298,7 @@ export function updateAdminProject(id, payload, adminKey) {
   );
 }
 
+// Solicita a remoção do projeto identificado no painel administrativo.
 export function deleteAdminProject(id, adminKey) {
   return adminRequest(
     `/api/v1/admin/projects/${id}`,
@@ -281,6 +308,7 @@ export function deleteAdminProject(id, adminKey) {
   );
 }
 
+// Lista todas as publicações, inclusive as ainda não publicadas, para gestão administrativa.
 export function fetchAdminPublications(adminKey) {
   return adminRequest(
     '/api/v1/admin/publications',
@@ -290,6 +318,7 @@ export function fetchAdminPublications(adminKey) {
   );
 }
 
+// Envia os dados de uma nova publicação usando autenticação administrativa.
 export function createAdminPublication(payload, adminKey) {
   return adminRequest(
     '/api/v1/admin/publications',
@@ -299,6 +328,7 @@ export function createAdminPublication(payload, adminKey) {
   );
 }
 
+// Atualiza parcialmente a publicação identificada, inclusive seu estado de publicação.
 export function updateAdminPublication(id, payload, adminKey) {
   return adminRequest(
     `/api/v1/admin/publications/${id}`,
@@ -308,6 +338,7 @@ export function updateAdminPublication(id, payload, adminKey) {
   );
 }
 
+// Solicita a remoção da publicação identificada no painel administrativo.
 export function deleteAdminPublication(id, adminKey) {
   return adminRequest(
     `/api/v1/admin/publications/${id}`,

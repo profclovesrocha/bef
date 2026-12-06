@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: contém testes de componentes, acessibilidade e integração do front-end.
+// Testa o painel da equipe, ações administrativas e acessibilidade.
+
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
@@ -9,6 +12,7 @@ afterEach(() => {
   window.location.hash = '#/';
 });
 
+// Simula endpoints administrativos e mantém listas em memória para testar mutações no painel.
 function createAdminFetchMock(overrides = {}) {
   let projectsDb = overrides.projects || [
     {
@@ -103,6 +107,10 @@ function createAdminFetchMock(overrides = {}) {
     if (target.endsWith('/api/v1/admin/donations/don-static/reject') && method === 'PATCH') {
       donationsDb = donationsDb.map((d) => (d.id === 'don-static' ? { ...d, status: 'expired' } : d));
       return { ok: true, json: async () => ({ donation_id: 'don-static', status: 'expired' }) };
+    }
+    if (target.endsWith('/api/v1/admin/donations/don-static/confirm') && method === 'PATCH') {
+      donationsDb = donationsDb.map((d) => (d.id === 'don-static' ? { ...d, status: 'succeeded' } : d));
+      return { ok: true, json: async () => ({ donation_id: 'don-static', status: 'succeeded' }) };
     }
     if (target.endsWith('/api/v1/admin/donations/don-asaas/sync') && method === 'POST') {
       donationsDb = donationsDb.map((d) => (d.id === 'don-asaas' ? { ...d, status: 'succeeded' } : d));
@@ -199,6 +207,88 @@ describe('Expanded Equipe Dashboard & Session Persistence', () => {
 
     const results = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(results.violations).toEqual([]);
+  });
+
+  it('executes project and publication create, edit, delete, refresh, and keyboard paths', async () => {
+    const user = userEvent.setup();
+    const fetchMock = createAdminFetchMock();
+    vi.stubGlobal('fetch', fetchMock);
+
+    window.location.hash = '#/equipe';
+    render(<App />);
+
+    await user.type(screen.getByLabelText(/Chave de acesso da equipe/i), 'secret-admin-key');
+    await user.click(screen.getByRole('button', { name: /Entrar no painel/i }));
+    expect(await screen.findByText(/Banco efêmero/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Confirmar Pix/i }));
+    expect(await screen.findByText('succeeded')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Atualizar dados/i }));
+    await waitFor(() => {
+      expect(screen.getByText('Acolhimento CAINE')).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('tab', { name: /Projetos/i }));
+    await user.type(screen.getByLabelText(/Título do projeto/i), 'Projeto Cobertura');
+    await user.type(screen.getByLabelText(/Categoria \/ Rótulo/i), 'Autonomia');
+    await user.type(screen.getByLabelText(/^Descrição$/i), 'Projeto criado para cobrir fluxos.');
+    await user.click(screen.getByRole('button', { name: /Adicionar projeto/i }));
+    expect(await screen.findByText('Projeto Cobertura')).toBeInTheDocument();
+
+    const editProjectButtons = screen.getAllByRole('button', { name: /^Editar$/i });
+    await user.click(editProjectButtons[0]);
+    const projectTitle = screen.getByLabelText(/Título do projeto/i);
+    await user.clear(projectTitle);
+    await user.type(projectTitle, 'Projeto Editado');
+    await user.click(screen.getByRole('button', { name: /Salvar projeto/i }));
+    expect(await screen.findByText('Projeto Editado')).toBeInTheDocument();
+    await user.click(screen.getAllByRole('button', { name: /^Arquivar$/i })[0]);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /^Ativar$/i })).toBeInTheDocument();
+    });
+    await user.click(screen.getAllByRole('button', { name: /^Remover$/i })[0]);
+    await waitFor(() => {
+      expect(screen.queryByText('Projeto Editado')).not.toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole('tab', { name: /Publicações/i }));
+    await user.type(screen.getByLabelText(/^Título$/i), 'Publicacao Cobertura');
+    await user.type(screen.getByLabelText(/^Categoria$/i), 'Educacao');
+    await user.type(screen.getByLabelText(/Resumo/i), 'Resumo da cobertura.');
+    await user.type(screen.getByLabelText(/Conteúdo/i), 'Conteudo completo da cobertura.');
+    await user.click(screen.getByRole('button', { name: /Nova publicação/i }));
+    expect(await screen.findByText('Publicacao Cobertura')).toBeInTheDocument();
+
+    const editPublicationButtons = screen.getAllByRole('button', { name: /^Editar$/i });
+    await user.click(editPublicationButtons.at(-1));
+    const publicationTitle = screen.getByLabelText(/^Título$/i);
+    await user.clear(publicationTitle);
+    await user.type(publicationTitle, 'Publicacao Editada');
+    await user.click(screen.getByRole('button', { name: /Salvar publicação/i }));
+    expect(await screen.findByText('Publicacao Editada')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^Ocultar$/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /^Publicar$/i })).toBeInTheDocument();
+    });
+    await user.click(screen.getAllByRole('button', { name: /^Remover$/i }).at(-1));
+    await waitFor(() => {
+      expect(
+        fetchMock.mock.calls.some(([url, init]) =>
+          String(url).endsWith('/api/v1/admin/publications/pub-1') &&
+          init?.method === 'DELETE'
+        )
+      ).toBe(true);
+    });
+
+    const donationsTab = screen.getByRole('tab', { name: /Doações Pix/i });
+    donationsTab.focus();
+    await user.keyboard('{Home}');
+    expect(donationsTab).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{ArrowLeft}');
+    await user.keyboard('{End}');
+    expect(screen.getByRole('tab', { name: /Publicações/i })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('persists admin session in memory across navigation to #/projetos and #/publicacoes and clears on logout', async () => {

@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: define as telas acessadas pelas rotas da aplicação.
+// Responsabilidade: lista projetos públicos e oferece edição administrativa.
+
 import { useEffect, useState } from 'react';
 import ProjectForm from '../components/ProjectForm';
 import { ROUTES } from '../config/siteConfig';
@@ -12,6 +15,7 @@ import {
 } from '../services/api';
 import '../styles/pages.css';
 
+// Carrega projetos conforme perfil e gerencia fallback e alterações administrativas.
 export default function Projetos() {
   const { t } = usePreferences();
   const { adminKey, isAdmin } = useAdminAuth();
@@ -56,6 +60,7 @@ export default function Projetos() {
     };
   }, [isAdmin, adminKey, copy.fronts]);
 
+// Cria ou atualiza o projeto em edição e sincroniza a lista local com a resposta da API.
   const handleSaveProject = async (payload) => {
     setBusy(true);
     setActionError('');
@@ -80,6 +85,7 @@ export default function Projetos() {
     }
   };
 
+// Remove o projeto informado e limpa a edição ativa quando ela se referia ao item removido.
   const handleDeleteProject = async (projectId) => {
     setBusy(true);
     setActionError('');

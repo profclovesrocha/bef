@@ -1,5 +1,9 @@
+/* Responsabilidade da pasta: define a aparência, responsividade e estados visuais. */
+/* Responsabilidade deste arquivo: define os estilos relacionados a contato. */
+
 /* ---------- Hero ---------- */
 
+/* Seletor .ct-hero: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-hero {
   background: linear-gradient(120deg, #163774 0%, #5c2b56 48%, #b4182b 100%);
   color: var(--white);
@@ -7,6 +11,7 @@
   padding: clamp(40px, 5vw, 64px) 0 clamp(40px, 5vw, 64px);
 }
 
+/* Seletor .ct-hero__bar: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-hero__bar {
   display: block;
   width: 72px;
@@ -16,6 +21,7 @@
   background: #ff4756;
 }
 
+/* Seletor .ct-hero__eyebrow: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-hero__eyebrow {
   font-size: 0.75rem;
   font-weight: 500;
@@ -23,6 +29,7 @@
   text-transform: uppercase;
 }
 
+/* Seletor .ct-hero__title: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-hero__title {
   margin-top: 18px;
   font-size: clamp(2.2rem, 4vw, 3rem);
@@ -31,6 +38,7 @@
   letter-spacing: -0.02em;
 }
 
+/* Seletor .ct-hero__text: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-hero__text {
   margin: 28px auto 0;
   max-width: 520px;
@@ -39,6 +47,7 @@
   color: rgba(255, 255, 255, 0.88);
 }
 
+/* Seletor .ct-hero__note: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-hero__note {
   margin-top: 34px;
   font-size: 0.8rem;
@@ -47,11 +56,13 @@
 
 /* ---------- Canais ---------- */
 
+/* Seletor .ct-channels: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-channels {
   padding: clamp(40px, 4vw, 56px) 0 clamp(48px, 5vw, 72px);
   text-align: center;
 }
 
+/* Seletor .ct-channels__title: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-channels__title {
   margin-top: 18px;
   font-size: clamp(1.5rem, 2.4vw, 1.9rem);
@@ -60,6 +71,7 @@
   color: var(--heading);
 }
 
+/* Seletor .ct-cards: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -68,6 +80,7 @@
   text-align: left;
 }
 
+/* Seletor .social-card: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .social-card {
   display: flex;
   flex-direction: column;
@@ -77,6 +90,7 @@
   background: var(--surface-card);
 }
 
+/* Seletor .social-card__icon: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .social-card__icon {
   display: inline-flex;
   align-items: center;
@@ -87,6 +101,7 @@
   background: var(--blue-soft);
 }
 
+/* Seletor .social-card__title: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .social-card__title {
   margin-top: 28px;
   font-size: 1.4rem;
@@ -94,6 +109,7 @@
   color: var(--heading);
 }
 
+/* Seletor .social-card__text: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .social-card__text {
   margin-top: 12px;
   max-width: 280px;
@@ -102,17 +118,20 @@
   margin-bottom: 32px;
 }
 
+/* Seletor .social-card .btn: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .social-card .btn {
   margin-top: auto;
 }
 
 /* ---------- Como podemos ajudar ---------- */
 
+/* Seletor .ct-help: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-help {
   background: var(--surface-alt);
   padding: clamp(48px, 5vw, 72px) 0 clamp(48px, 5vw, 72px);
 }
 
+/* Seletor .ct-help__inner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-help__inner {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -120,11 +139,13 @@
   align-items: start;
 }
 
+/* Seletor .ct-help__eyebrow: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-help__eyebrow {
   font-size: 0.7rem;
   font-weight: 700;
 }
 
+/* Seletor .ct-help__title: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-help__title {
   margin-top: 14px;
   font-size: clamp(2rem, 3.6vw, 2.8rem);
@@ -134,6 +155,7 @@
   color: var(--heading);
 }
 
+/* Seletor .ct-help__text: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-help__text {
   margin-top: 24px;
   max-width: 400px;
@@ -141,6 +163,7 @@
   line-height: 1.65;
 }
 
+/* Seletor .ct-help__location: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-help__location {
   margin-top: 16px;
   font-size: 0.95rem;
@@ -148,26 +171,31 @@
   color: var(--link-accent);
 }
 
+/* Seletor .ct-topics li: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-topics li {
   padding: 22px 0;
   border-top: 1px solid var(--border);
 }
 
+/* Seletor .ct-topics li:first-child: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-topics li:first-child {
   padding-top: 0;
   border-top: 0;
 }
 
+/* Seletor .ct-topics li:last-child: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-topics li:last-child {
   padding-bottom: 0;
 }
 
+/* Seletor .ct-topic__title: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-topic__title {
   font-size: 1.1rem;
   font-weight: 800;
   color: var(--heading);
 }
 
+/* Seletor .ct-topic__text: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-topic__text {
   margin-top: 10px;
   max-width: 420px;
@@ -177,27 +205,34 @@
 
 /* ---------- Responsivo ---------- */
 
+/* @media (max-width: 900px): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (max-width: 900px) {
+/* Seletor .ct-cards: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .ct-cards {
     grid-template-columns: 1fr;
   }
 
+/* Seletor .social-card__text: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .social-card__text {
     max-width: none;
   }
 
+/* Seletor .ct-help__inner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .ct-help__inner {
     grid-template-columns: 1fr;
     gap: 40px;
   }
 
   .ct-help__text,
+/* Seletor .ct-topic__text: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .ct-topic__text {
     max-width: none;
   }
 }
 
+/* @media (max-width: 600px): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (max-width: 600px) {
+/* Seletor .ct-hero__note: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .ct-hero__note {
     margin-top: 24px;
   }
@@ -205,11 +240,13 @@
 
 /* ---------- Formulário de Contato (LGPD) ---------- */
 
+/* Seletor .ct-form-section: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-form-section {
   padding: clamp(40px, 5vw, 72px) 0;
   background: var(--surface-alt);
 }
 
+/* Seletor .ct-form-card: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-form-card {
   max-width: 720px;
   margin-inline: auto;
@@ -219,12 +256,14 @@
   padding: clamp(24px, 4vw, 44px);
 }
 
+/* Seletor .ct-form: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-form {
   margin-top: 24px;
   display: grid;
   gap: 18px;
 }
 
+/* Seletor .ct-form label: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-form label {
   display: flex;
   flex-direction: column;
@@ -236,6 +275,7 @@
 
 .ct-form input,
 .ct-form select,
+/* Seletor .ct-form textarea: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-form textarea {
   padding: 12px 14px;
   border-radius: 12px;
@@ -246,6 +286,7 @@
   color: var(--text);
 }
 
+/* Seletor .ct-form .ct-consent: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-form .ct-consent {
   flex-direction: row;
   align-items: flex-start;
@@ -257,6 +298,7 @@
   cursor: pointer;
 }
 
+/* Seletor .social-card__soon: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .social-card__soon {
   margin-top: auto;
   display: inline-flex;
@@ -271,6 +313,7 @@
   font-size: 0.9rem;
 }
 
+/* Seletor .ct-form .ct-consent input: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-form .ct-consent input {
   width: 20px;
   height: 20px;
@@ -278,14 +321,17 @@
   flex-shrink: 0;
 }
 
+/* Seletor .ct-feedback: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-feedback {
   font-weight: 700;
 }
 
+/* Seletor .ct-feedback--error: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-feedback--error {
   color: var(--alert-text);
 }
 
+/* Seletor .ct-feedback--ok: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .ct-feedback--ok {
   color: var(--success-text);
 }

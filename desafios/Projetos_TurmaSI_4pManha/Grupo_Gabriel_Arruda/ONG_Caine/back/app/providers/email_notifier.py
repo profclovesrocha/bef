@@ -1,3 +1,5 @@
+# Responsabilidade da pasta: implementa integrações externas de pagamento e notificação.
+# Responsabilidade deste arquivo: compõe e envia notificações internas por Resend ou SMTP.
 from __future__ import annotations
 
 import asyncio
@@ -14,9 +16,11 @@ from app.core.config import Settings
 logger = logging.getLogger(__name__)
 
 
+# Contrato para notificar a equipe sobre ofertas de doação de alimentos.
 class EmailNotifier(Protocol):
     """Port for notifying the ONG team about food donations."""
 
+# Envia os dados da oferta e informa se a notificação foi concluída com sucesso.
     async def send_food_donation_notification(
         self,
         *,
@@ -26,6 +30,7 @@ class EmailNotifier(Protocol):
     ) -> bool: ...
 
 
+# Escapa os dados para HTML e cria versões HTML e texto simples do mesmo aviso.
 def _build_html_and_text(*, sender_name: str, sender_contact: str, message: str) -> tuple[str, str]:
     safe_name = html.escape(sender_name, quote=True)
     safe_contact = html.escape(sender_contact, quote=True)
@@ -46,12 +51,15 @@ def _build_html_and_text(*, sender_name: str, sender_contact: str, message: str)
     return html_body, text_body
 
 
+# Envia notificações pelo provedor configurado sem expor falhas ao formulário público.
 class ConfiguredEmailNotifier:
     """Email notifier supporting Resend HTTP API and SMTP with auto-detection."""
 
+# Guarda as configurações usadas para escolher e autenticar o transporte de e-mail.
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
 
+# Resolve provedor explícito ou detecta Resend/SMTP pelas credenciais disponíveis.
     def resolved_provider(self) -> Literal["none", "resend", "smtp"]:
         explicit = self._settings.email_provider
         has_resend = bool(self._settings.resend_api_key.strip())
@@ -70,12 +78,14 @@ class ConfiguredEmailNotifier:
             return "smtp"
         return "none"
 
+# Informa se há transporte e destinatário prontos para receber notificações.
     @property
     def is_configured(self) -> bool:
         return self.resolved_provider() != "none" and bool(
             self._settings.food_donation_notify_email.strip()
         )
 
+# Monta e envia o aviso pelo provedor resolvido; registra falha sem incluir conteúdo pessoal.
     async def send_food_donation_notification(
         self,
         *,
@@ -120,6 +130,7 @@ class ConfiguredEmailNotifier:
             )
             return False
 
+# Envia a mensagem HTML/texto pelo endpoint HTTP do Resend e propaga erros de transporte.
     async def _send_via_resend(
         self,
         *,
@@ -145,6 +156,7 @@ class ConfiguredEmailNotifier:
             )
             resp.raise_for_status()
 
+# Envia a mensagem por SMTP, iniciando TLS quando configurado e autenticando com credenciais.
     def _send_via_smtp(
         self,
         *,

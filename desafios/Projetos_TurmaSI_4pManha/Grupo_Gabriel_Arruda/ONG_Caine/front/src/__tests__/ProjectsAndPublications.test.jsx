@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: contém testes de componentes, acessibilidade e integração do front-end.
+// Testa leitura pública e gestão administrativa de projetos e publicações.
+
 import { useEffect } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -14,6 +17,7 @@ afterEach(() => {
   window.location.hash = '#/';
 });
 
+// Envolve o teste com preferências e autenticação administrativa para exercitar telas protegidas.
 function WithAdminSession({ adminKey = 'admin-secret', children }) {
   return (
     <PreferencesProvider>
@@ -25,6 +29,7 @@ function WithAdminSession({ adminKey = 'admin-secret', children }) {
   );
 }
 
+// Injeta uma chave na sessão de teste uma vez que o provedor esteja disponível.
 function SeedAdminKey({ adminKey }) {
   const { isAdmin, setSessionAdminKey } = useAdminAuth();
   useEffect(() => {

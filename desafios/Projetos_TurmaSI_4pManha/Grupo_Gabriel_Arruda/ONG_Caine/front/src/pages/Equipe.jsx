@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: define as telas acessadas pelas rotas da aplicação.
+// Responsabilidade: painel administrativo para doações, mensagens, projetos e publicações.
+
 import { useEffect, useRef, useState } from 'react';
 import ProjectForm from '../components/ProjectForm';
 import PublicationForm from '../components/PublicationForm';
@@ -21,6 +24,7 @@ import {
 } from '../services/api';
 import '../styles/pages.css';
 
+// Converte um valor em centavos para uma quantia em reais com formatação brasileira.
 function formatBrl(cents) {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -28,6 +32,7 @@ function formatBrl(cents) {
   }).format((cents || 0) / 100);
 }
 
+// Carrega o painel em paralelo; mensagens/doações são essenciais e outros blocos são opcionais.
 async function fetchAdminSnapshot(key) {
   const [msgResp, donResp] = await Promise.all([
     fetchAdminMessages(key),
@@ -48,6 +53,7 @@ async function fetchAdminSnapshot(key) {
   };
 }
 
+// Controla autenticação e sincroniza listas/formulários com a API administrativa.
 export default function Equipe() {
   const { t } = usePreferences();
   const { adminKey, isAdmin, setSessionAdminKey, clearAdminSession } = useAdminAuth();
@@ -76,6 +82,7 @@ export default function Equipe() {
     { id: 'publications', label: copy.tabPublications },
   ];
 
+// Distribui o retrato carregado do painel pelos estados locais de mensagens, doações e conteúdo.
   const applySnapshot = (snapshot) => {
     setMessages(snapshot.messages);
     setDonations(snapshot.donations);
@@ -103,6 +110,7 @@ export default function Equipe() {
     };
   }, [isAdmin, adminKey, clearAdminSession, copy.errAuth]);
 
+// Busca dados administrativos, inicia a sessão ou apresenta erro de autenticação.
   const loadData = async (key) => {
     setLoading(true);
     setError('');
@@ -118,6 +126,7 @@ export default function Equipe() {
     }
   };
 
+// Valida a chave digitada e inicia o carregamento autenticado do painel.
   const handleLogin = async (event) => {
     event.preventDefault();
     if (!keyInput.trim()) {
@@ -127,6 +136,7 @@ export default function Equipe() {
     await loadData(keyInput.trim());
   };
 
+// Encerra a sessão administrativa e limpa os dados e formulários carregados no painel.
   const handleLogout = () => {
     clearAdminSession();
     setKeyInput('');
@@ -140,6 +150,7 @@ export default function Equipe() {
     setError('');
   };
 
+// Executa uma ação administrativa sobre a doação e atualiza seu status local ou informa a falha.
   const handleDonationAction = async (donationId, actionFn, fallbackErr) => {
     setError('');
     setBusy(true);
@@ -157,6 +168,7 @@ export default function Equipe() {
     }
   };
 
+// Cria ou atualiza um projeto e substitui a lista local pela versão retornada pela API.
   const handleSaveProject = async (payload) => {
     setBusy(true);
     setError('');
@@ -180,6 +192,7 @@ export default function Equipe() {
     }
   };
 
+// Alterna o projeto entre ativo e arquivado e atualiza o item correspondente na lista.
   const handleToggleProjectStatus = async (project) => {
     setBusy(true);
     setError('');
@@ -194,6 +207,7 @@ export default function Equipe() {
     }
   };
 
+// Exclui o projeto e remove da interface também a seleção de edição correspondente.
   const handleDeleteProject = async (projectId) => {
     setBusy(true);
     setError('');
@@ -208,6 +222,7 @@ export default function Equipe() {
     }
   };
 
+// Cria ou atualiza uma publicação e reflete a resposta da API na lista administrativa.
   const handleSavePublication = async (payload) => {
     setBusy(true);
     setError('');
@@ -231,6 +246,7 @@ export default function Equipe() {
     }
   };
 
+// Alterna a visibilidade pública da publicação e substitui o item atualizado na lista.
   const handleTogglePublication = async (pub) => {
     setBusy(true);
     setError('');
@@ -248,6 +264,7 @@ export default function Equipe() {
     }
   };
 
+// Exclui a publicação e limpa o formulário de edição se ele estiver aberto para esse item.
   const handleDeletePublication = async (publicationId) => {
     setBusy(true);
     setError('');
@@ -262,6 +279,7 @@ export default function Equipe() {
     }
   };
 
+// Navega entre abas por setas/Home/End e move o foco para a aba selecionada.
   const handleTabKeyDown = (event, index) => {
     let nextIndex = null;
     if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;

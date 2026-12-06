@@ -35,7 +35,7 @@ Projeto acadêmico da disciplina de **Framework Back-end** do curso de Sistemas 
 
 ### Front-end
 
-`front/` contém a interface React 19 compilada pelo Vite 8. A navegação usa rotas hash (`#/`, `#/sobre-nos`, `#/projetos`, `#/transparencia`, `#/como-ajudar`, `#/contato` e `#/equipe`).
+`front/` contém a interface React 19 compilada pelo Vite 8. A navegação usa rotas hash (`#/`, `#/sobre-nos`, `#/projetos`, `#/publicacoes`, `#/transparencia`, `#/como-ajudar`, `#/contato` e `#/equipe`). Links da página de Publicações dependem da feature flag `publications-page-enabled`.
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ flowchart LR
     entrada --> prefs["PreferencesContext<br/>tema, idioma e escala de fonte"]
     prefs --> app["App.jsx + useHashRoute<br/>seleciona página, título e foco"]
     app --> shell["Header (barra A11y + nav) e Footer"]
-    app --> paginas["pages/<br/>7 rotas institucionais e painel"]
+    app --> paginas["pages/<br/>8 rotas institucionais e painel"]
     paginas --> componentes["components/<br/>PixDonationCard, SocialCard, Logo"]
     paginas --> servico["services/api.js<br/>chamadas REST /api/v1"]
     servico -->|desenvolvimento| vite["Vite<br/>proxy /api"]
@@ -61,7 +61,7 @@ flowchart LR
 | `i18n/translations.js` | Centraliza as traduções completas em Português (Brasil), Inglês e Espanhol |
 | `App.jsx` e `hooks/useHashRoute.js` | Lê a rota hash, atualiza título dinâmico, região `aria-live`, skip link e foco principal |
 | `components/` | Cabeçalho com barra de acessibilidade (`A-`/`A`/`A+`, tema e idioma), rodapé com canais oficiais, formulário Pix e cartões sociais |
-| `pages/` | Telas Início, Sobre nós, Projetos, Transparência, Como ajudar, Contato e Painel da Equipe |
+| `pages/` | Telas Início, Sobre nós, Projetos, Publicações, Transparência, Como ajudar, Contato e Painel da Equipe |
 | `utils/formatters.js` | Máscara progressiva de CPF (`000.000.000-00`), validação MOD-11 (`isValidCpfDigits`) e cópia para área de transferência com fallback |
 | `services/api.js` | Chamadas REST `/api/v1`, envio de `Idempotency-Key`, header `X-Admin-Key` e parsing de erros string e array Pydantic (422) |
 | `styles/` | Tokens CSS semânticos para modo claro/escuro com contraste WCAG AA (`>= 4.5:1`), responsividade (`320px+`) e `prefers-reduced-motion` |
@@ -109,6 +109,13 @@ flowchart LR
 | `GET /api/v1/admin/messages` | Lista mensagens com contato mascarado; requer `X-Admin-Key` |
 | `GET /api/v1/admin/donations` | Lista doações com documento mascarado; requer `X-Admin-Key` |
 | `PATCH /api/v1/admin/donations/{id}/confirm` | Confirma manualmente doação `static_pix` (`pending` → `succeeded`); requer `X-Admin-Key` |
+| `PATCH /api/v1/admin/donations/{id}/reject` | Rejeita uma doação pendente; requer `X-Admin-Key` |
+| `POST /api/v1/admin/donations/{id}/sync` | Sincroniza o estado de uma doação com o provedor; requer `X-Admin-Key` |
+| `GET /api/v1/admin/system-status` | Retorna estado agregado dos sistemas do painel; requer `X-Admin-Key` |
+| `GET /api/v1/projects` | Lista projetos públicos cadastrados pela equipe |
+| `GET /api/v1/publications` | Lista publicações públicas disponíveis |
+| `POST`, `PATCH`, `DELETE /api/v1/admin/projects/{id}` | Criação, edição e remoção administrativa de projetos |
+| `POST`, `PATCH`, `DELETE /api/v1/admin/publications/{id}` | Criação, edição, publicação/ocultação e remoção administrativa de publicações |
 
 ---
 
@@ -116,7 +123,7 @@ flowchart LR
 
 | Funcionalidade | Descrição |
 | --- | --- |
-| Website institucional | Páginas Início, Sobre nós, Projetos, Transparência, Como ajudar e Contato, com navegação hash acessível |
+| Website institucional | Páginas Início, Sobre nós, Projetos, Publicações, Transparência, Como ajudar e Contato, com navegação hash acessível |
 | Acessibilidade visual | Alternância entre **modo claro e modo escuro** (WCAG AA) e controle de **tamanho da fonte** (`85%`, `100%`, `115%`, `130%`) persistidos localmente |
 | Multi-idioma (`i18n`) | Troca instantânea entre **Português (Brasil)**, **Inglês** e **Espanhol**, atualizando `html[lang]`, títulos e textos |
 | Doação Pix | Seleção de valor (`R$ 20`, `R$ 50`, `R$ 100` ou outro valor), máscara visual de CPF (`000.000.000-00`, máx. 11 dígitos), validação MOD-11, QR Code SVG/imagem e Código Copia e Cola |
@@ -124,6 +131,7 @@ flowchart LR
 | Contato LGPD | Formulário categorizado (`alimentos`, `voluntariado`, `duvidas`) com aceite obrigatório + links diretos para Instagram, WhatsApp (`+55 81 98322-3220`) e Facebook |
 | Transparência | Exibe contagem e valor total arrecadado considerando apenas doações confirmadas (`succeeded`), sem expor dados pessoais |
 | Área da equipe (`#/equipe`) | Acesso via `X-Admin-Key` (`ADMIN_API_KEY`) para consultar mensagens, visualizar doações mascaradas e confirmar Pix estáticos |
+| Gestão de conteúdo | Projetos e publicações podem ser criados, editados, publicados/ocultados e removidos por administradores autenticados |
 
 ---
 
@@ -149,6 +157,7 @@ flowchart LR
 | Item | Estado | Observações |
 | --- | --- | --- |
 | Páginas, tema escuro, i18n (`pt-BR`/`en`/`es`) e escala de fonte | Implementado | Validados por testes Vitest, Axe-core e inspeção E2E em `320px` e `1280px` |
+| Projetos e publicações dinâmicos | Implementado | Conteúdo público consultado pela API e gestão administrativa no painel da equipe |
 | Canais oficiais (Instagram, WhatsApp, Facebook) | Implementado | Links oficiais configurados por padrão no front e back, sem e-mail de contato público |
 | Doação Pix (EMV BR Code estático + máscara CPF) | Implementado | Operacional via `PIX_KEY`; fallback automático quando `ASAAS_API_KEY` está ausente ou falha |
 | Asaas Pix + Webhook autenticado | Implementado | Cobrança Pix dinâmica via Asaas API v3 (`POST /v3/payments` + `/pixQrCode`) e webhook `POST /api/v1/webhooks/asaas` |
@@ -203,6 +212,10 @@ flowchart LR
 | `front/src/__tests__/PixDonation.test.jsx` | Máscara visual CPF (`000.000.000-00`), limite de 11 dígitos, validação MOD-11, envio limpo, fallback SVG QR e cópia Pix |
 | `front/src/__tests__/ContatoForm.test.jsx` | Consentimento LGPD, envio do formulário, links oficiais (Instagram, WhatsApp, Facebook) e verificação axe |
 | `front/src/__tests__/OngPages.test.jsx` | Rotas Sobre nós (`Doar`), Projetos, Transparência e Painel da Equipe |
+| `front/src/__tests__/ProjectsAndPublications.test.jsx` | Conteúdo público e operações administrativas de projetos e publicações |
+| `front/src/__tests__/EquipeExpanded.test.jsx` | Abas administrativas, projetos, publicações e status do sistema |
+| `front/src/__tests__/AdminAuthAndFlags.test.jsx` | Autenticação administrativa, feature flags e endpoints cobridos pelo front-end |
+| `front/src/__tests__/FormsAndFormatters.test.jsx` | Validadores de formulários, datas de publicações e máscaras compartilhadas |
 | `front/src/__tests__/AccessibilityAndSecurity.test.jsx` | Contraste de tokens, skip link, Escape, QR externo não confiável e associação de erros `aria-describedby` |
 | `scripts/ai_hooks/test_hooks.py` | Guardrails de comandos/segredos, bootstrap de sessão e stop gate |
 
@@ -237,6 +250,16 @@ Na raiz do repositório:
 ```bash
 docker compose up -d --wait
 ```
+
+Use Docker Desktop com **Linux containers** no Windows (WSL 2 recomendado), ou Docker Engine + Compose no Linux. O Firestore Emulator inicia automaticamente para desenvolvimento local; não são necessárias credenciais Firebase. Seus dados locais do emulador são descartáveis ao remover o container. Se as portas `8000` ou `8080` já estiverem ocupadas, defina portas livres antes de iniciar. Por exemplo, no PowerShell:
+
+```powershell
+$env:BACKEND_PORT = "18000"
+$env:FRONTEND_PORT = "18080"
+docker compose up -d --wait
+```
+
+No Linux, use `BACKEND_PORT=18000 FRONTEND_PORT=18080 docker compose up -d --wait`. O endereço da API usa a porta de backend escolhida; o front-end ajusta automaticamente a origem CORS para a porta configurada. Os padrões continuam sendo `8000` e `8080`.
 
 - **Website (Nginx):** <http://localhost:8080>
 - **API:** <http://localhost:8000>

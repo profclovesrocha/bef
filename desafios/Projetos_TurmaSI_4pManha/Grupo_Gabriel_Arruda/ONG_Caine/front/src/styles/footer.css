@@ -1,9 +1,14 @@
+/* Responsabilidade da pasta: define a aparência, responsividade e estados visuais. */
+/* Responsabilidade deste arquivo: define os estilos relacionados a footer. */
+
+/* Seletor .footer: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .footer {
   background: var(--surface-alt);
   border-top: 1px solid var(--border);
   padding: 40px 0 36px;
 }
 
+/* Seletor .footer__inner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .footer__inner {
   display: flex;
   align-items: flex-start;
@@ -11,29 +16,35 @@
   gap: 16px 32px;
 }
 
+/* Seletor .footer__name: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .footer__name {
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--heading);
 }
 
+/* Seletor .footer__slogan: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .footer__slogan {
   margin-top: 6px;
   font-size: 0.8rem;
   color: var(--text-muted);
 }
 
+/* Seletor .footer__location: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .footer__location {
   font-size: 0.8rem;
   color: var(--text-muted);
 }
 
+/* @media (max-width: 600px): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (max-width: 600px) {
+/* Seletor .footer__inner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .footer__inner {
     flex-direction: column;
   }
 }
 
+/* Seletor .footer__meta: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .footer__meta {
   display: flex;
   flex-direction: column;
@@ -41,12 +52,14 @@
   gap: 8px;
 }
 
+/* Seletor .footer__links: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .footer__links {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
 }
 
+/* Seletor .footer__links a: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .footer__links a {
   display: inline-flex;
   align-items: center;
@@ -56,11 +69,14 @@
   color: var(--heading);
 }
 
+/* Seletor .footer__links a:hover: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .footer__links a:hover {
   color: var(--alert-text);
 }
 
+/* @media (max-width: 600px): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (max-width: 600px) {
+/* Seletor .footer__meta: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .footer__meta {
     align-items: flex-start;
   }

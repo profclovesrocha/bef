@@ -1,5 +1,9 @@
+/* Responsabilidade da pasta: define a aparência, responsividade e estados visuais. */
+/* Responsabilidade deste arquivo: define os estilos relacionados a global. */
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+/* Seletor :root: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 :root {
   --navy: #0b2a5b;
   --navy-deep: #071d44;
@@ -41,6 +45,7 @@
   --gutter: clamp(20px, 5.3vw, 77px);
 }
 
+/* Seletor :root[data-theme='dark']: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 :root[data-theme='dark'] {
   --pink-soft: #2e1924;
   --blue-soft: #162847;
@@ -75,10 +80,12 @@
   box-sizing: border-box;
 }
 
+/* Seletor html: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 html {
   scroll-behavior: smooth;
 }
 
+/* Seletor body: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 body {
   margin: 0;
   font-family: var(--font);
@@ -95,32 +102,38 @@ h2,
 h3,
 p,
 ul,
+/* Seletor ol: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 ol {
   margin: 0;
 }
 
 ul,
+/* Seletor ol: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 ol {
   padding: 0;
   list-style: none;
 }
 
+/* Seletor a: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 a {
   color: inherit;
   text-decoration: none;
 }
 
 img,
+/* Seletor svg: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 svg {
   display: block;
   max-width: 100%;
 }
 
+/* Seletor :focus-visible: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 :focus-visible {
   outline: 3px solid #5b9bff;
   outline-offset: 3px;
 }
 
+/* Seletor .skip-link: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -133,10 +146,12 @@ svg {
   font-weight: 700;
 }
 
+/* Seletor .skip-link:focus: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .skip-link:focus {
   left: 12px;
 }
 
+/* Seletor .sr-only: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -149,6 +164,7 @@ svg {
   border: 0;
 }
 
+/* Seletor .container: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .container {
   width: 100%;
   max-width: calc(var(--container) + var(--gutter) * 2);
@@ -158,6 +174,7 @@ svg {
 
 /* ---------- Elementos reutilizáveis ---------- */
 
+/* Seletor .eyebrow: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .eyebrow {
   font-size: 0.8rem;
   font-weight: 500;
@@ -166,6 +183,7 @@ svg {
   color: var(--link-accent);
 }
 
+/* Seletor .btn: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -183,58 +201,72 @@ svg {
   transition: filter 0.2s ease, transform 0.2s ease;
 }
 
+/* Seletor .btn:hover: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .btn:hover {
   filter: brightness(1.08);
   transform: translateY(-1px);
 }
 
+/* Seletor .btn--navy: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .btn--navy {
   background: var(--btn-navy-bg);
 }
 
+/* Seletor .btn--red: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .btn--red {
   background: var(--red);
 }
 
+/* Seletor .btn--blue: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .btn--blue {
   background: var(--btn-blue-bg);
 }
 
+/* Seletor .btn--magenta: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .btn--magenta {
   background: var(--magenta);
 }
 
+/* Seletor .btn--green: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .btn--green {
   background: var(--green);
   color: var(--navy);
 }
 
+/* Seletor .btn--block: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .btn--block {
   width: 100%;
 }
 
+/* Seletor .btn[aria-disabled='true']: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .btn[aria-disabled='true'] {
   cursor: not-allowed;
 }
 
+/* Seletor .btn[aria-disabled='true']:hover: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .btn[aria-disabled='true']:hover {
   filter: none;
   transform: none;
 }
 
+/* @media (max-width: 600px): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (max-width: 600px) {
+/* Seletor .btn: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .btn {
     min-height: 52px;
     padding: 0 24px;
   }
 }
 
+/* @media (prefers-reduced-motion: reduce): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (prefers-reduced-motion: reduce) {
+/* Seletor html: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   html {
     scroll-behavior: auto;
   }
 
   body,
+/* Seletor .btn: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .btn {
     transition: none;
   }

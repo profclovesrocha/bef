@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: contém testes de componentes, acessibilidade e integração do front-end.
+// Testa criação de doação Pix, validação, cópia e acompanhamento de status.
+
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
@@ -10,6 +13,106 @@ afterEach(() => {
 });
 
 describe('Pix Donation Flow on ComoAjudar', () => {
+  it('covers paid static Pix fallback and clipboard failure branches', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'navigator',
+      { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('clipboard blocked')) } }
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (url) => {
+        if (String(url).includes('/api/v1/org/info')) {
+          return { ok: true, json: async () => ({ pix_key: 'pix-chave@ong.org' }) };
+        }
+        if (String(url).includes('/status')) {
+          return { ok: true, json: async () => ({ status: 'succeeded' }) };
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            donation_id: 'don-static-paid',
+            status: 'succeeded',
+            amount_cents: 5000,
+            currency: 'brl',
+            provider: 'static_pix',
+            provider_label: 'Pix Direto',
+            fallback_used: true,
+            pix_copy_paste: 'STATIC-PIX-CODE',
+            qr_image_url: 'http://unsafe.example/qr.png',
+            expires_at: null,
+          }),
+        };
+      })
+    );
+
+    render(<ComoAjudar />);
+    await user.type(screen.getByLabelText(/CPF do doador/i), '52998224725');
+    await user.click(screen.getByRole('button', { name: /Gerar QR Code Pix/i }));
+
+    expect(await screen.findByText(/PIX Direto|Pix Direto/i)).toBeInTheDocument();
+    expect(screen.getByText(/Doação confirmada/i)).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /QR Code Pix/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Copiar código Pix/i }));
+    expect(screen.getByRole('button', { name: /Copiar código Pix/i })).toBeInTheDocument();
+  });
+
+  it('covers custom amount validation, presets, and copy feedback branches', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'navigator',
+      { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } }
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (url) => {
+        if (String(url).includes('/api/v1/org/info')) {
+          return { ok: true, json: async () => ({ pix_key: '' }) };
+        }
+        return {
+          ok: true,
+          json: async () => ({
+            donation_id: 'don-branches',
+            status: 'pending',
+            amount_cents: 5000,
+            currency: 'brl',
+            provider: 'asaas',
+            provider_label: 'Asaas Pix',
+            pix_copy_paste: 'PIX-COPY-BRANCH',
+            qr_image_url: null,
+            expires_at: '2030-01-01T00:00:00Z',
+          }),
+        };
+      })
+    );
+
+    render(<ComoAjudar />);
+    const cpf = screen.getByLabelText(/CPF do doador/i);
+    await user.type(cpf, '52998224725');
+
+    const amount = screen.getByLabelText(/Outro valor \(R\$\)/i);
+    fireEvent.change(amount, { target: { value: '' } });
+    await user.click(screen.getByRole('button', { name: /Gerar QR Code Pix/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/mínimo/i);
+
+    fireEvent.change(amount, { target: { value: '4' } });
+    await user.click(screen.getByRole('button', { name: /Gerar QR Code Pix/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/mínimo/i);
+
+    fireEvent.change(amount, { target: { value: '10001' } });
+    await user.click(screen.getByRole('button', { name: /Gerar QR Code Pix/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/máximo/i);
+
+    fireEvent.change(amount, { target: { value: '50' } });
+    await user.click(screen.getByRole('button', { name: /Gerar QR Code Pix/i }));
+    expect(await screen.findByLabelText(/Código Pix Copia e Cola/i)).toHaveValue(
+      'PIX-COPY-BRANCH'
+    );
+
+    await user.click(screen.getByRole('button', { name: /Copiar código Pix/i }));
+    expect(await screen.findByRole('button', { name: /Código copiado/i })).toBeInTheDocument();
+  });
   it('validates CPF and submits Pix donation to backend, rendering QR code and copy-paste', async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn().mockImplementation(async (url) => {

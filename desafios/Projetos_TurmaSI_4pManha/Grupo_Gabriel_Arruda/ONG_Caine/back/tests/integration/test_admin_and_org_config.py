@@ -1,3 +1,5 @@
+# Responsabilidade da pasta: contém testes unitários, de integração e de segurança do back-end.
+# Responsabilidade: verifica autenticação admin e exposição segura das configurações públicas.
 import pytest
 from httpx import ASGITransport, AsyncClient
 
@@ -6,6 +8,8 @@ from app.db.models import ContactMessageRecord, DonationRecord
 from app.main import create_app
 
 
+# admin_client: função assíncrona; não recebe argumentos externos; retorna o cliente ou valor
+# preparado pelo fixture do teste.
 @pytest.fixture
 async def admin_client():
     settings = Settings(
@@ -66,6 +70,8 @@ async def admin_client():
         await app.state.db.close()
 
 
+# test_admin_endpoints_require_valid_key_and_redact_hashes: função assíncrona; recebe admin_client
+# não recebe argumentos externos; retorna None.
 async def test_admin_endpoints_require_valid_key_and_redact_hashes(admin_client) -> None:
     no_key = await admin_client.get("/api/v1/admin/messages")
     assert no_key.status_code == 401
@@ -96,6 +102,8 @@ async def test_admin_endpoints_require_valid_key_and_redact_hashes(admin_client)
     assert "doc-hash-secret" not in str(don_items)
 
 
+# test_admin_can_confirm_static_pix_but_cannot_override_asaas: função assíncrona; recebe
+# o cliente HTTP assíncrono admin_client; retorna None.
 async def test_admin_can_confirm_static_pix_but_cannot_override_asaas(admin_client) -> None:
     headers = {"X-Admin-Key": "super-secret-admin-key-2026"}
     confirm_static = await admin_client.patch(
@@ -112,6 +120,8 @@ async def test_admin_can_confirm_static_pix_but_cannot_override_asaas(admin_clie
     assert confirm_asaas.status_code == 409
 
 
+# test_org_info_exposes_configured_public_channels: função assíncrona; recebe admin_client (não
+# informado); retorna None.
 async def test_org_info_exposes_configured_public_channels(admin_client) -> None:
     resp = await admin_client.get("/api/v1/org/info")
     assert resp.status_code == 200

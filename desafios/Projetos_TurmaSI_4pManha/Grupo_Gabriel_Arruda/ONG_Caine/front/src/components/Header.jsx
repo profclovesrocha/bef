@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: define componentes React reutilizáveis da interface.
+// Responsabilidade: navegação responsiva, idioma, tema e indicação da rota ativa.
+
 import { useEffect, useRef, useState } from 'react';
 import Logo from './Logo';
 import { NAV_ITEMS, ROUTES } from '../config/siteConfig';
@@ -6,6 +9,7 @@ import { usePreferences } from '../hooks/usePreferences';
 import { LANGUAGE_OPTIONS } from '../i18n/translations';
 import '../styles/header.css';
 
+// ThemeIcon: Renderiza o ícone correspondente ao tema atual.
 function ThemeIcon({ isDark }) {
   if (isDark) {
     return (
@@ -22,6 +26,7 @@ function ThemeIcon({ isDark }) {
   );
 }
 
+// Header: Renderiza navegação, tema, idioma e menu responsivo; recebe a rota atual.
 export default function Header({ currentPath }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef(null);
@@ -44,12 +49,14 @@ export default function Header({ currentPath }) {
     (item) => !item.flag || flags[item.flag] !== false
   );
 
+// closeMenu: Fecha o menu móvel.
   const closeMenu = () => setMenuOpen(false);
   const isDark = theme === 'dark';
   const utility = t.header.utility;
 
   useEffect(() => {
     if (!menuOpen) return undefined;
+// handleKeyDown: Recebe um evento de teclado e fecha o menu ao pressionar Escape.
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         setMenuOpen(false);
@@ -68,7 +75,7 @@ export default function Header({ currentPath }) {
             <button
               type="button"
               className="header__pref-btn"
-              aria-label={utility.fontDecrease}
+              aria-label={`A- ${utility.fontDecrease}`}
               onClick={decreaseFontScale}
               disabled={!canDecreaseFont}
             >
@@ -77,7 +84,7 @@ export default function Header({ currentPath }) {
             <button
               type="button"
               className="header__pref-btn"
-              aria-label={utility.fontReset}
+              aria-label={`A ${utility.fontReset}`}
               onClick={resetFontScale}
             >
               A
@@ -85,7 +92,7 @@ export default function Header({ currentPath }) {
             <button
               type="button"
               className="header__pref-btn"
-              aria-label={utility.fontIncrease}
+              aria-label={`A+ ${utility.fontIncrease}`}
               onClick={increaseFontScale}
               disabled={!canIncreaseFont}
             >
@@ -129,7 +136,6 @@ export default function Header({ currentPath }) {
         <a
           className="header__brand"
           href={`#${ROUTES.inicio}`}
-          aria-label={t.header.brandAria}
           onClick={closeMenu}
         >
           <Logo />

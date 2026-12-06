@@ -1,3 +1,5 @@
+# Responsabilidade da pasta: contém testes unitários, de integração e de segurança do back-end.
+# Responsabilidade deste arquivo: testa validação de configurações e inicialização da aplicação.
 import ast
 import importlib
 import json
@@ -9,6 +11,7 @@ from httpx import ASGITransport, AsyncClient
 from app.core.config import Settings
 
 
+# _dummy_sa_json: função; não recebe argumentos externos; retorna str.
 def _dummy_sa_json() -> str:
     return json.dumps(
         {
@@ -20,6 +23,9 @@ def _dummy_sa_json() -> str:
     )
 
 
+# test_settings_sanitizes_quotes_whitespace_and_firebase_config: função; não recebe argumentos
+# externos; retorna
+# None.
 def test_settings_sanitizes_quotes_whitespace_and_firebase_config() -> None:
     cfg = Settings(
         app_env=' "production" ',  # type: ignore[arg-type]
@@ -41,6 +47,8 @@ def test_settings_sanitizes_quotes_whitespace_and_firebase_config() -> None:
     cfg.validate_production_safety()
 
 
+# test_api_index_exports_top_level_app_for_vercel_scanner: função; não recebe argumentos
+# externos; retorna None.
 def test_api_index_exports_top_level_app_for_vercel_scanner() -> None:
     api_index_path = Path(__file__).resolve().parents[3] / "api" / "index.py"
     tree = ast.parse(api_index_path.read_text(encoding="utf-8"))
@@ -53,6 +61,8 @@ def test_api_index_exports_top_level_app_for_vercel_scanner() -> None:
     assert "app" in top_level_imports
 
 
+# test_api_index_exposes_diagnostic_app_instead_of_crashing_on_bad_env: função assíncrona; recebe
+# o fixture monkeypatch; retorna None.
 async def test_api_index_exposes_diagnostic_app_instead_of_crashing_on_bad_env(
     monkeypatch,
 ) -> None:
@@ -96,6 +106,7 @@ async def test_api_index_exposes_diagnostic_app_instead_of_crashing_on_bad_env(
         sys.modules.pop("app.main", None)
 
 
+# test_settings_resolved_asaas_base_url: função; não recebe argumentos externos; retorna None.
 def test_settings_resolved_asaas_base_url() -> None:
     prod_default = Settings(asaas_api_key="$aact_prod_test123")
     assert prod_default.resolved_asaas_base_url == "https://api.asaas.com/v3"

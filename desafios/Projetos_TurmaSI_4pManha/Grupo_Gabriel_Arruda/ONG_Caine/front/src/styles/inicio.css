@@ -1,5 +1,9 @@
+/* Responsabilidade da pasta: define a aparência, responsividade e estados visuais. */
+/* Responsabilidade deste arquivo: define os estilos relacionados a inicio. */
+
 .in-page { color: var(--text, #1c3358); }
 
+/* Seletor .in-btn: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 14px;
   min-height: 50px; padding: 0 30px; border: 0; border-radius: 999px;
@@ -10,11 +14,13 @@
 .in-btn--navy { background: var(--btn-navy-bg, #0b2a5b); }
 .in-btn--red { background: var(--red, #c4162d); }
 
+/* Seletor .in-kicker: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-kicker {
   font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   color: var(--link-accent, #1a4a94);
 }
 .in-page em { font-style: normal; color: var(--red-accent, #e8203a); }
+/* Seletor .in-link: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-link {
   display: inline-flex; align-items: center; gap: 10px; padding-bottom: 4px;
   font-size: .9rem; font-weight: 700; color: var(--heading, #0b2a5b);
@@ -24,19 +30,23 @@
 .in-link:hover { color: var(--red-accent, #e8203a); }
 
 /* ---------- Hero ---------- */
+/* Seletor .in-hero: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-hero {
   position: relative; overflow: hidden;
   background: var(--surface-hero, linear-gradient(135deg, #f4f8ff 0%, #e6eefc 100%));
   padding: clamp(48px, 6vw, 80px) 0 120px;
 }
+/* Seletor .in-hero__grid: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-hero__grid {
   display: grid; grid-template-columns: 1.05fr .95fr; align-items: center;
   gap: clamp(24px, 4vw, 64px);
 }
 .in-hero__eyebrow { display: flex; align-items: center; gap: 20px; }
+/* Seletor .in-hero__eyebrow::before: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-hero__eyebrow::before {
   content: ''; width: 56px; height: 6px; border-radius: 6px; background: var(--red-accent, #e8203a);
 }
+/* Seletor .in-hero__title: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-hero__title {
   margin: 28px 0 22px; max-width: 620px;
   font-size: clamp(2.4rem, 4.6vw, 3.8rem); font-weight: 800; line-height: 1.1;
@@ -46,13 +56,16 @@
 .in-hero__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 22px 28px; margin-top: 36px; }
 .in-hero__note { display: flex; align-items: center; gap: 12px; margin-top: 44px; font-size: .8rem; line-height: 1.5; color: var(--text-muted, #5a6b86); }
 .in-hero__note strong { color: var(--heading, #0b2a5b); font-size: .85rem; }
+/* Seletor .in-hero__pin: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-hero__pin {
   display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
   background: var(--surface-card, #fff); color: var(--red-accent, #e8203a);
 }
+/* Seletor .in-hero__bottom: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-hero__bottom {
   position: absolute; left: 0; right: 0; bottom: 24px;
 }
+/* Seletor .in-hero__bottom-inner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-hero__bottom-inner {
   display: flex; justify-content: space-between; gap: 16px; padding-top: 16px;
   border-top: 1px solid var(--border, rgba(26, 74, 148, .18));
@@ -63,6 +76,7 @@
 /* Ilustração */
 .in-art { position: relative; max-width: 480px; width: 100%; margin-inline: auto; }
 .in-art svg { width: 100%; height: auto; }
+/* Seletor .in-art__label: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-art__label {
   position: absolute; display: flex; align-items: center; gap: 8px;
   padding: 10px 14px; border-radius: 999px; background: var(--surface-card, #fff);
@@ -75,6 +89,7 @@
 
 /* ---------- Seções ---------- */
 .in-section { padding: clamp(56px, 7vw, 104px) 0; scroll-margin-top: 88px; }
+/* Seletor .in-title: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-title {
   font-size: clamp(1.9rem, 3.4vw, 2.8rem); font-weight: 800; line-height: 1.2;
   letter-spacing: -.02em; color: var(--heading, #0b2a5b);
@@ -82,12 +97,14 @@
 
 .in-intro { background: var(--surface, #fff); }
 .in-intro__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: center; margin-top: 28px; }
+/* Seletor .in-intro__copy p, .in-values__head p, .in-join__copy > p: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-intro__copy p, .in-values__head p, .in-join__copy > p {
   font-size: 1rem; line-height: 1.75; margin-bottom: 16px;
 }
 .in-intro__copy .in-link { margin-top: 10px; }
 
 .in-values { background: var(--surface-alt, #f3f6fb); }
+/* Seletor .in-values__head: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-values__head {
   display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(24px, 6vw, 96px);
   align-items: end; margin: 28px 0 48px;
@@ -99,6 +116,7 @@
 .in-card--blue { background: var(--blue-soft, #e8effa); }
 .in-card--white { background: var(--surface-card, #fff); border: 1px solid var(--border, #e3e9f2); }
 .in-card__num { position: absolute; top: 28px; right: 30px; font-size: .9rem; font-weight: 700; color: var(--text-muted, #5a6b86); }
+/* Seletor .in-card__icon: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-card__icon {
   display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--surface, #fff);
 }
@@ -106,26 +124,31 @@
 .in-card h3 { margin: 36px 0 12px; font-size: 1.4rem; font-weight: 800; color: var(--heading, #0b2a5b); }
 .in-card p { font-size: .95rem; line-height: 1.65; max-width: 300px; }
 
+/* Seletor .in-quote: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-quote {
   position: relative; overflow: hidden; text-align: center; color: #fff;
   background: linear-gradient(120deg, #0d3270 0%, #0b2a5b 55%, #071d44 100%);
   padding: clamp(56px, 7vw, 96px) 0;
 }
+/* Seletor .in-quote blockquote: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-quote blockquote {
   margin: 0 auto; max-width: 780px; font-size: clamp(1.6rem, 3.4vw, 2.6rem);
   font-weight: 800; line-height: 1.3; letter-spacing: -.015em;
 }
+/* Seletor .in-quote__mark: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-quote__mark {
   display: block; margin-bottom: 8px; font-size: 5rem; line-height: .6; font-weight: 800; color: var(--red-accent, #e8203a);
 }
 
 .in-join { background: var(--surface, #fff); }
 .in-join__grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 8vw, 128px); align-items: center; }
+/* Seletor .in-join__circle: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-join__circle {
   position: relative; display: grid; place-items: center; width: min(320px, 80vw); aspect-ratio: 1;
   margin-inline: auto; border-radius: 50%; background: var(--blue-soft, #e8effa);
 }
 .in-join__circle svg { width: 46%; height: auto; }
+/* Seletor .in-join__caption: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .in-join__caption {
   position: absolute; bottom: 14%; left: 0; right: 0; text-align: center;
   font-size: .68rem; font-weight: 800; letter-spacing: .16em; line-height: 1.6; color: var(--link-accent, #1a4a94);
@@ -145,6 +168,7 @@
 .in-insta__handle:hover { color: var(--red-accent, #e8203a); }
 
 /* ---------- Responsivo ---------- */
+/* @media (max-width: 900px): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (max-width: 900px) {
   .in-hero { padding-bottom: 110px; }
   .in-hero__grid, .in-intro__grid, .in-values__head, .in-join__grid { grid-template-columns: 1fr; }
@@ -156,6 +180,7 @@
   .in-art__label--bottom { right: 0; }
   .in-join__art { order: 2; }
 }
+/* @media (max-width: 600px): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (max-width: 600px) {
   .in-card { padding: 24px 18px 28px; }
   .in-card h3 { font-size: clamp(1.15rem, 6vw, 1.35rem); }
@@ -170,4 +195,5 @@
   .in-join__copy .in-btn { width: 100%; }
   .in-insta__inner { flex-direction: column; align-items: flex-start; }
 }
+/* @media (prefers-reduced-motion: reduce): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (prefers-reduced-motion: reduce) { .in-btn { transition: none; } }

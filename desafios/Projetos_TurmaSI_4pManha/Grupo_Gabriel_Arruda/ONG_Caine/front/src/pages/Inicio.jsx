@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: define as telas acessadas pelas rotas da aplicação.
+// Responsabilidade: compõe a página inicial, seus valores e atalhos de navegação.
+
 import { ROUTES, SOCIAL } from '../config/siteConfig';
 import { usePreferences } from '../hooks/usePreferences';
 import '../styles/inicio.css';
@@ -5,6 +8,7 @@ import '../styles/inicio.css';
 const ARROW_UP_RIGHT = 'M7 17 17 7M8 7h9v9';
 const ARROW_DOWN = 'M12 5v14m0 0-6-6m6 6 6-6';
 
+// Renderiza um ícone SVG decorativo usando o caminho e as dimensões recebidos.
 function Icon({ path, size = 18, stroke = 'currentColor' }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={stroke}
@@ -17,6 +21,7 @@ function Icon({ path, size = 18, stroke = 'currentColor' }) {
 const HEART = 'M12 20.5C6 16.5 3 13 3 9.2 3 6.6 5 4.8 7.3 4.8c1.7 0 3.4 1 4.7 3 1.3-2 3-3 4.7-3C19 4.8 21 6.6 21 9.2c0 3.8-3 7.3-9 11.3z';
 const SPARKLE = 'M12 3v6m0 6v6M3 12h6m6 0h6M6 6l3 3m6 6 3 3m0-12-3 3m-6 6-3 3';
 
+// Apresenta a ilustração principal e recebe os textos acessíveis/localizados pelos rótulos.
 function HeroArt({ labels }) {
   return (
     <div className="in-art">
@@ -59,6 +64,7 @@ const VALUE_STYLE = [
   { num: '03', tone: 'white', icon: ARROW_UP_RIGHT, color: 'var(--heading)' },
 ];
 
+// Leva o foco visual à seção identificada, respeitando a preferência por movimento reduzido.
 function scrollToId(id) {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   document.getElementById(id)?.scrollIntoView({
@@ -67,6 +73,7 @@ function scrollToId(id) {
   });
 }
 
+// Renderiza um link externo seguro ou, sem URL, um elemento visualmente desabilitado.
 function ExternalLink({ href, className, children }) {
   const hasLink = Boolean(href);
   return (
@@ -82,6 +89,7 @@ function ExternalLink({ href, className, children }) {
   );
 }
 
+// Monta a página inicial com textos traduzidos, conteúdo institucional e links configurados.
 export default function Inicio() {
   const { t } = usePreferences();
   const copy = t.inicio;

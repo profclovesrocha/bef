@@ -1,17 +1,36 @@
 services:
+  firestore:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    command:
+      - gcloud
+      - emulators
+      - firestore
+      - start
+      - --host-port=0.0.0.0:8080
+      - --project=${FIREBASE_PROJECT_ID:-ongcaine-local}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+      start_period: 5s
+
   backend:
     build:
       context: ./back
       dockerfile: Dockerfile
+    depends_on:
+      firestore:
+        condition: service_healthy
     restart: unless-stopped
     environment:
       APP_ENV: ${APP_ENV:-development}
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://localhost:5173}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:${FRONTEND_PORT:-8080},http://127.0.0.1:${FRONTEND_PORT:-8080},http://localhost:5173}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-*}
-      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-ongcaine-local}
       FIREBASE_DATABASE_ID: ${FIREBASE_DATABASE_ID:-(default)}
       FIREBASE_SERVICE_ACCOUNT_JSON: ${FIREBASE_SERVICE_ACCOUNT_JSON:-}
-      FIRESTORE_EMULATOR_HOST: ${FIRESTORE_EMULATOR_HOST:-}
+      FIRESTORE_EMULATOR_HOST: ${FIRESTORE_EMULATOR_HOST:-firestore:8080}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-asaas}
       ASAAS_API_KEY: ${ASAAS_API_KEY:-}
       ASAAS_WEBHOOK_TOKEN: ${ASAAS_WEBHOOK_TOKEN:-}
@@ -24,7 +43,7 @@ services:
       ORG_PUBLIC_EMAIL: ${ORG_PUBLIC_EMAIL:-}
       ORG_PUBLIC_PHONE: ${ORG_PUBLIC_PHONE:-+55 81 98322-3220}
     ports:
-      - "8000:8000"
+      - "${BACKEND_PORT:-8000}:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
       interval: 10s
@@ -40,4 +59,4 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "8080:80"
+      - "${FRONTEND_PORT:-8080}:80"

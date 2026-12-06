@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: define componentes React reutilizáveis da interface.
+// Responsabilidade: coleta e valida dados de projeto para criação/edição administrativa.
+
 import { useState } from 'react';
 
 const EMPTY_FORM = {
@@ -8,6 +11,7 @@ const EMPTY_FORM = {
   display_order: 1,
 };
 
+// buildInitialState: Recebe o registro opcional; cria o estado inicial do formulário administrativo.
 function buildInitialState(initialProject) {
   if (!initialProject) return EMPTY_FORM;
   return {
@@ -23,6 +27,7 @@ function buildInitialState(initialProject) {
  * Accessible form for creating or editing an NGO project.
  * Pass key={initialProject?.id || 'new'} when switching between projects.
  */
+// ProjectForm: Gerencia criação/edição de projetos e envia os dados ao painel administrativo.
 export default function ProjectForm({
   initialProject,
   onSave,
@@ -34,6 +39,7 @@ export default function ProjectForm({
   const [form, setForm] = useState(() => buildInitialState(initialProject));
   const [formError, setFormError] = useState('');
 
+// handleSubmit: Recebe o envio do formulário, valida CPF/valor e cria a cobrança Pix.
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError('');

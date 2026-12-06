@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: contém testes de componentes, acessibilidade e integração do front-end.
+// Testa persistência de preferências, traduções e acessibilidade tipográfica.
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +13,7 @@ import App from '../App';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const stylesDir = path.resolve(__dirname, '../styles');
 
+// Converte cor hexadecimal sRGB em luminância relativa conforme a fórmula WCAG.
 function relativeLuminance(hex) {
   const clean = hex.replace('#', '');
   const nums = [0, 2, 4].map((idx) => {
@@ -19,6 +23,7 @@ function relativeLuminance(hex) {
   return 0.2126 * nums[0] + 0.7152 * nums[1] + 0.0722 * nums[2];
 }
 
+// Calcula a razão entre luminâncias para conferir o contraste mínimo acessível.
 function contrastRatio(hexA, hexB) {
   const l1 = relativeLuminance(hexA);
   const l2 = relativeLuminance(hexB);

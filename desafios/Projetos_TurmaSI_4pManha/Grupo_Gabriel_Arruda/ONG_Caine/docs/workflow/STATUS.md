@@ -1,11 +1,16 @@
 # Status do Workflow — ONG CAINE
 
-- **Fase Atual:** Migração completa de Stripe para **Asaas API v3** concluída e validada em produção (`https://ongcaine.vercel.app`)
-- **Branch Ativa:** `main`
-- **Último Commit Base:** `eb16ff5` *(próximo commit: tradução e tratamento de erros da API no front-end e validação amigável no back-end)*
+- **Fase Atual:** Proteção contra força bruta no acesso da equipe
+- **Branch Ativa:** `gabrielcaricchio-protecao-forca-bruta-login`
+- **Último Commit Base:** `93d5943`
 - **Planos Concluídos:** `implementation_plan.md` (migração Cloud Firestore), `0001-asaas-pix-architecture.md`
 
 ## Progresso das Fases
+- [x] README comparado com rotas, páginas, endpoints administrativos, testes, variáveis, Docker e scripts atuais
+- [x] Rotas públicas de Publicações e APIs administrativas de projetos/publicações documentadas
+- [x] Comentários de funções e módulos revisados para explicar finalidade, dados recebidos e resultados no front-end, back-end e API serverless; nenhuma linha executável foi alterada
+- [x] Comentários genéricos e placeholders substituídos por explicações sobre responsabilidades, entradas, saídas e simulações dos testes
+- [x] Cobertura documental dos testes concluída nos arquivos `ApiCoverage.test.jsx` e `FormsAndFormatters.test.jsx`, antes sem cabeçalho de responsabilidade
 - [x] Fase 0–5: Governança/guardrails IA, Front React 19, Back Python 3.14/FastAPI, Pix + BR Code, Postman e CI/CD Vercel
 - [x] Segurança, Features ONG, Responsividade e WCAG 2.1 AA
 - [x] Docker Compose (`backend` + `frontend` Nginx) e `readme.md` atualizado
@@ -17,9 +22,16 @@
 - [x] Remoção integral da Stripe no código (`back/`, `front/`, `api/`, `vercel.json`, dependências) e na Vercel (`STRIPE_*` env vars e flag `stripe-pix-enabled`)
 - [x] Implementação TDD do `AsaasPixProvider` (`POST /v3/payments` para `>= R$ 5,00` e `POST /v3/pix/qrCodes/static` para `R$ 1,00–R$ 4,99`), webhook `/api/v1/webhooks/asaas` (`asaas-access-token` com match por `payment.id` e `pixQrCodeId`), flag `asaas-pix-enabled`, cadastro de `ASAAS_API_KEY` + `ASAAS_WEBHOOK_TOKEN` na Vercel e validação live
 - [x] Remoção da exibição e cópia da chave Pix direta na tela de doação; QR Code e código Pix Copia e Cola preservados
+- [x] Docker Compose local multiplataforma: Firestore Emulator sem credenciais, portas de host configuráveis e CORS alinhado à porta do front-end
+- [x] Limite de cinco falhas de autenticação administrativa por IP/minuto, compartilhado entre rotas, com resposta `429` e `Retry-After`
 
 ## Última Verificação Completa (Verde)
-- Tarefa atual: `git diff --check` e busca estática confirmam que a chave direta e seus controles não aparecem no código de produção do front-end. O teste direcionado não pôde ser executado: falta `@testing-library/react` instalado e o projeto não possui `package-lock.json` para `npm ci`.
+- Proteção contra força bruta: back-end `53/53` pytest, front-end `54/54` Vitest, Ruff e mypy aprovados; Bandit não executou porque o Controle de Aplicativos bloqueou o binário. `npm ci` reportou 2 vulnerabilidades nas dependências (1 baixa, 1 crítica).
+- O rate limiter usa armazenamento em memória por processo; a adoção de armazenamento compartilhado está registrada no backlog.
+- Verificação desta tarefa de comentários: back-end `52/52` pytest; front-end `54/54` Vitest; API flags `3/3` testes e typecheck; Ruff, ESLint e `git diff --check` aprovados. O diff contém somente comentários.
+- Docker: schema e build aprovados; stack com Firestore Emulator iniciou saudável no host Windows usando portas alternativas, com website, API direta e API via proxy retornando `200`.
+- Suítes completas após a correção: back-end `52/52` pytest e front-end `54/54` Vitest.
+- A verificação abaixo registra o estado de cobertura e deploy da etapa anterior; não foi recalculada nesta tarefa de documentação.
 - Hooks: `8/8` (`unittest`)
 - Vercel Flags (`api/`): `tsc --noEmit` + `3/3` (`node --test flags.test.mjs`)
 - Back-end: `50/50` (`pytest`, `93.95%` cobertura), `ruff`, `mypy app ../api/index.py` (28 arquivos), `bandit`, `validate_contract.py` (19 rotas OpenAPI / 21 requests Postman)

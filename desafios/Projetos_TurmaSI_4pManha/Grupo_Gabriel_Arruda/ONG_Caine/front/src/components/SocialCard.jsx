@@ -1,5 +1,9 @@
+// Responsabilidade da pasta: define componentes React reutilizáveis da interface.
+// Responsabilidade: apresenta canal social com link seguro ou indicação de indisponibilidade.
+
 import { usePreferences } from '../hooks/usePreferences';
 
+// SocialCard: Renderiza um cartão com nome, descrição e link de uma rede social.
 export default function SocialCard({ icon, title, description, buttonLabel, variant, href }) {
   const { t } = usePreferences();
   const hasLink = Boolean(href);

@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: encapsula comportamentos reutilizáveis baseados em hooks React.
+// Responsabilidade: define contexto e hook para ler preferências compartilhadas da interface.
+
 import { createContext, useContext } from 'react';
 import { TRANSLATIONS } from '../i18n/translations';
 
@@ -18,6 +21,7 @@ export const PreferencesContext = createContext({
   t: TRANSLATIONS['pt-BR'],
 });
 
+// Retorna o contexto atual de tema, idioma, escala tipográfica, traduções e ações de preferência.
 export function usePreferences() {
   return useContext(PreferencesContext);
 }

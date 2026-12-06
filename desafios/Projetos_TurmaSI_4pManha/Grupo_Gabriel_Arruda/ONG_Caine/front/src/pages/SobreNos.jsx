@@ -1,7 +1,11 @@
+// Responsabilidade da pasta: define as telas acessadas pelas rotas da aplicação.
+// Responsabilidade deste arquivo: apresenta a missão e os valores institucionais da ONG.
+
 import { ROUTES } from '../config/siteConfig';
 import { usePreferences } from '../hooks/usePreferences';
 import '../styles/pages.css';
 
+// Renderiza textos traduzidos sobre a organização e atalhos para projetos e formas de apoio.
 export default function SobreNos() {
   const { t } = usePreferences();
   const copy = t.sobreNos;

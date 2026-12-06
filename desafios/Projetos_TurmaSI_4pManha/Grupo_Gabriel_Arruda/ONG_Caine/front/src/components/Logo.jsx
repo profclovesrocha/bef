@@ -1,5 +1,9 @@
+// Responsabilidade da pasta: define componentes React reutilizáveis da interface.
+// Responsabilidade: compõe a marca da ONG em formatos responsivos e acessíveis.
+
 import { usePreferences } from '../hooks/usePreferences';
 
+// LogoMark: Renderiza apenas a marca gráfica do logotipo.
 function LogoMark({ ariaLabel }) {
   return (
     <svg
@@ -30,6 +34,7 @@ function LogoMark({ ariaLabel }) {
   );
 }
 
+// Logo: Renderiza o logotipo da ONG em versão completa.
 export default function Logo() {
   const { t } = usePreferences();
 

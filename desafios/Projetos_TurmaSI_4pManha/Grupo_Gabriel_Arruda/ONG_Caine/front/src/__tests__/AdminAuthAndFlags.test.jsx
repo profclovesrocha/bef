@@ -1,3 +1,6 @@
+// Responsabilidade da pasta: contém testes de componentes, acessibilidade e integração do front-end.
+// Testa sessão administrativa em memória, flags de execução e métodos do cliente API.
+
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +9,7 @@ import { AdminAuthProvider, useAdminAuth } from '../context/AdminAuthContext';
 import { FeatureFlagsProvider, useFeatureFlags } from '../context/FeatureFlagsContext';
 import * as api from '../services/api';
 
+// Expõe estado da sessão e controles para testar sua criação e limpeza.
 function AuthProbe() {
   const { adminKey, isAdmin, setSessionAdminKey, clearAdminSession } = useAdminAuth();
   return (
@@ -22,6 +26,7 @@ function AuthProbe() {
   );
 }
 
+// Expõe flags, origem e carregamento para verificar o provedor de feature flags.
 function FlagsProbe() {
   const { flags, loading, source } = useFeatureFlags();
   return (

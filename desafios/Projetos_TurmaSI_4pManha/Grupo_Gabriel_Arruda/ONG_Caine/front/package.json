@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "test": "vitest run --reporter=dot",
+    "test:coverage": "vitest run --coverage --reporter=dot",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -17,12 +18,14 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@napi-rs/canvas": "^1.2.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.13",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "axe-core": "^4.14.1",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",

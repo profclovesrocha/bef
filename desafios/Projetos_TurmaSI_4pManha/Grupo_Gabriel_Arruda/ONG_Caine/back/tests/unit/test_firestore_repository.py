@@ -1,3 +1,5 @@
+# Responsabilidade da pasta: contém testes unitários, de integração e de segurança do back-end.
+# Responsabilidade deste arquivo: valida operações do repositório Firestore com cliente simulado.
 from __future__ import annotations
 
 import base64
@@ -21,6 +23,7 @@ from app.db.models import (
 from app.db.repository import FirestoreRepository
 
 
+# _dummy_sa_json: função; recebe project_id (str); retorna str.
 def _dummy_sa_json(project_id: str = "ong-caine-test") -> str:
     return json.dumps(
         {
@@ -33,23 +36,35 @@ def _dummy_sa_json(project_id: str = "ong-caine-test") -> str:
     )
 
 
+# Classe _FakeSnapshot: simula um documento retornado pelo Firestore e oferece os métodos usados
+# pelo repositório real.
 class _FakeSnapshot:
+# __init__: função; recebe a própria instância (`self`), doc_id (str), data (dict | None);
+# retorna None.
     def __init__(self, doc_id: str, data: dict | None) -> None:
         self.id = doc_id
         self._data = data
         self.exists = data is not None
 
+# to_dict: função; recebe a própria instância (`self`); retorna dict | None.
     def to_dict(self) -> dict | None:
         return dict(self._data) if self._data is not None else None
 
 
+# Classe _FakeQuery: implementa uma implementação simulada usada pelo teste para controlar o
+# comportamento da dependência real.
 class _FakeQuery:
+# __init__: inicializa a consulta simulada com o armazenamento, filtros, ordenação e limite do
+# cenário.
+# Recebe store (dict[str, dict]), filtros, ordenação e limit_val; não retorna valor.
     def __init__(self, store: dict[str, dict], filters=None, orders=None, limit_val=None) -> None:
         self._store = store
         self._filters = list(filters or [])
         self._orders = list(orders or [])
         self._limit = limit_val
 
+# where: acumula uma condição de filtro e retorna uma nova consulta simulada com todos os
+# critérios anteriores.
     def where(self, *, filter) -> _FakeQuery:  # noqa: A002
         return _FakeQuery(
             self._store,
@@ -58,6 +73,7 @@ class _FakeQuery:
             limit_val=self._limit,
         )
 
+# order_by: registra o campo e a direção de ordenação e retorna uma consulta simulada atualizada.
     def order_by(self, field_path: str, *, direction: str = "ASCENDING") -> _FakeQuery:
         return _FakeQuery(
             self._store,
@@ -66,12 +82,17 @@ class _FakeQuery:
             limit_val=self._limit,
         )
 
+# limit: define a quantidade máxima de documentos e retorna uma consulta com esse limite aplicado.
     def limit(self, count: int) -> _FakeQuery:
         return _FakeQuery(self._store, filters=self._filters, orders=self._orders, limit_val=count)
 
+# count: conta os documentos que correspondem aos filtros e entrega o total por meio da
+# agregação simulada.
     def count(self, *, alias: str) -> _FakeAggQuery:
         return _FakeAggQuery(self._matching_docs(), count_alias=alias)
 
+# _matching_docs: aplica filtros, ordenação e limite aos documentos armazenados e devolve
+# snapshots correspondentes.
     def _matching_docs(self) -> list[_FakeSnapshot]:
         items = []
         for doc_id, data in self._store.items():
@@ -88,23 +109,33 @@ class _FakeQuery:
             items = items[: self._limit]
         return items
 
+# stream: percorre assíncronamente os snapshots correspondentes e produz cada documento ao
+# consumidor do teste.
     async def stream(self):
         for snap in self._matching_docs():
             yield snap
 
 
+# Classe _FakeAggQuery: implementa uma implementação simulada usada pelo teste para controlar o
+# comportamento da dependência real.
 class _FakeAggQuery:
+# __init__: função; recebe a própria instância (`self`), docs (list[_FakeSnapshot]), count_alias
+# (str);
+# retorna None.
     def __init__(self, docs: list[_FakeSnapshot], count_alias: str) -> None:
         self._docs = docs
         self._count_alias = count_alias
         self._sum_field: str | None = None
         self._sum_alias: str | None = None
 
+# sum: função; recebe a própria instância (`self`), field_ref (str); retorna _FakeAggQuery.
     def sum(self, field_ref: str, *, alias: str) -> _FakeAggQuery:
         self._sum_field = field_ref
         self._sum_alias = alias
         return self
 
+# get: função assíncrona; recebe a própria instância (`self`); retorna o cliente ou valor
+# preparado pelo fixture do teste.
     async def get(self):
         results = [SimpleNamespace(alias=self._count_alias, value=len(self._docs))]
         if self._sum_field and self._sum_alias:
@@ -113,49 +144,71 @@ class _FakeAggQuery:
         return [results]
 
 
+# Classe _FakeDocRef: implementa uma implementação simulada usada pelo teste para controlar o
+# comportamento da dependência real.
 class _FakeDocRef:
+# __init__: função; recebe a própria instância (`self`), store (dict[str, dict]), doc_id (str);
+# retorna
+# None.
     def __init__(self, store: dict[str, dict], doc_id: str) -> None:
         self._store = store
         self._doc_id = doc_id
 
+# create: função assíncrona; recebe a própria instância (`self`), data (dict); retorna None.
     async def create(self, data: dict) -> None:
         if self._doc_id in self._store:
             raise AlreadyExists(f"{self._doc_id} already exists")
         self._store[self._doc_id] = dict(data)
 
+# set: função assíncrona; recebe a própria instância (`self`), data (dict); retorna None.
     async def set(self, data: dict) -> None:
         self._store[self._doc_id] = dict(data)
 
+# get: função assíncrona; recebe a própria instância (`self`); retorna _FakeSnapshot.
     async def get(self) -> _FakeSnapshot:
         return _FakeSnapshot(self._doc_id, self._store.get(self._doc_id))
 
+# update: função assíncrona; recebe a própria instância (`self`), data (dict); retorna None.
     async def update(self, data: dict) -> None:
         if self._doc_id not in self._store:
             raise KeyError(self._doc_id)
         self._store[self._doc_id].update(data)
 
+# delete: função assíncrona; recebe a própria instância (`self`); retorna None.
     async def delete(self) -> None:
         self._store.pop(self._doc_id, None)
 
 
+# Classe _FakeCollection: implementa uma implementação simulada usada pelo teste para controlar
+# o comportamento da dependência real.
 class _FakeCollection(_FakeQuery):
+# __init__: função; recebe a própria instância (`self`), store (dict[str, dict]); retorna None.
     def __init__(self, store: dict[str, dict]) -> None:
         super().__init__(store)
 
+# document: função; recebe a própria instância (`self`), doc_id (str); retorna _FakeDocRef.
     def document(self, doc_id: str) -> _FakeDocRef:
         return _FakeDocRef(self._store, doc_id)
 
 
+# Classe _FakeBatch: implementa uma implementação simulada usada pelo teste para controlar o
+# comportamento da dependência real.
 class _FakeBatch:
+# __init__: função; recebe a própria instância (`self`); retorna None.
     def __init__(self) -> None:
         self._ops: list[tuple[str, _FakeDocRef, dict]] = []
 
+# create: função; recebe a própria instância (`self`), doc_ref (_FakeDocRef), data (dict);
+# retorna None.
     def create(self, doc_ref: _FakeDocRef, data: dict) -> None:
         self._ops.append(("create", doc_ref, dict(data)))
 
+# set: função; recebe a própria instância (`self`), doc_ref (_FakeDocRef), data (dict); retorna
+# None.
     def set(self, doc_ref: _FakeDocRef, data: dict) -> None:
         self._ops.append(("set", doc_ref, dict(data)))
 
+# commit: função assíncrona; recebe a própria instância (`self`); retorna None.
     async def commit(self) -> None:
         for op, doc_ref, data in self._ops:
             if op == "create":
@@ -164,22 +217,30 @@ class _FakeBatch:
                 await doc_ref.set(data)
 
 
+# Classe _FakeFirestoreClient: implementa uma implementação simulada usada pelo teste para
+# controlar o comportamento da dependência real.
 class _FakeFirestoreClient:
+# __init__: função; recebe a própria instância (`self`); retorna None.
     def __init__(self) -> None:
         self.collections: dict[str, dict[str, dict]] = {}
         self.closed = False
 
+# collection: função; recebe a própria instância (`self`), name (str); retorna _FakeCollection.
     def collection(self, name: str) -> _FakeCollection:
         store = self.collections.setdefault(name, {})
         return _FakeCollection(store)
 
+# batch: função; recebe a própria instância (`self`); retorna _FakeBatch.
     def batch(self) -> _FakeBatch:
         return _FakeBatch()
 
+# close: função; recebe a própria instância (`self`); retorna None.
     def close(self) -> None:
         self.closed = True
 
 
+# test_settings_firebase_json_base64_and_invalid_inputs: função; não recebe argumentos externos;
+# retorna None.
 def test_settings_firebase_json_base64_and_invalid_inputs() -> None:
     raw_json = _dummy_sa_json("ong-caine-prod")
     b64_json = base64.b64encode(raw_json.encode("utf-8")).decode("ascii")
@@ -229,6 +290,9 @@ def test_settings_firebase_json_base64_and_invalid_inputs() -> None:
     assert coerce_utc(None) is None
 
 
+# test_production_safety_requires_firebase_project_and_credentials: função; recebe monkeypatch
+# (não
+# informado); retorna None.
 def test_production_safety_requires_firebase_project_and_credentials(monkeypatch) -> None:
     monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
     monkeypatch.delenv("FIRESTORE_EMULATOR_HOST", raising=False)
@@ -267,6 +331,9 @@ def test_production_safety_requires_firebase_project_and_credentials(monkeypatch
         ).validate_production_safety()
 
 
+# test_in_memory_repository_covers_crud_seed_and_aggregations: função assíncrona; não recebe
+# argumentos externos;
+# retorna None.
 async def test_in_memory_repository_covers_crud_seed_and_aggregations() -> None:
     repo = InMemoryRepository()
     await repo.ensure_ready()
@@ -349,6 +416,9 @@ async def test_in_memory_repository_covers_crud_seed_and_aggregations() -> None:
     assert await repo.update_project("missing", {"title": "x"}) is None
 
 
+# test_firestore_repository_full_crud_seed_and_emulator_paths: função assíncrona; recebe
+# monkeypatch
+# não recebe argumentos externos; retorna None.
 async def test_firestore_repository_full_crud_seed_and_emulator_paths(monkeypatch) -> None:
     sa_json = _dummy_sa_json("ong-caine-prod")
     cfg = Settings(

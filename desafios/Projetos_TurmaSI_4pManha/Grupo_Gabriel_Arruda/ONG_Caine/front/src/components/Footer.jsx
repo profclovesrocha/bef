@@ -1,7 +1,11 @@
+// Responsabilidade da pasta: define componentes React reutilizáveis da interface.
+// Responsabilidade: exibe identidade institucional, contatos e atalhos de navegação.
+
 import { CONTACT, ROUTES, SOCIAL, getWhatsappUrl } from '../config/siteConfig';
 import { usePreferences } from '../hooks/usePreferences';
 import '../styles/footer.css';
 
+// Footer: Renderiza o rodapé com informações institucionais e links da ONG.
 export default function Footer() {
   const { t } = usePreferences();
   const whatsappUrl = getWhatsappUrl();

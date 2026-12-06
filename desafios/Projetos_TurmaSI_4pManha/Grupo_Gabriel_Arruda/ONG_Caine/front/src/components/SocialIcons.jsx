@@ -1,3 +1,7 @@
+// Responsabilidade da pasta: define componentes React reutilizáveis da interface.
+// Responsabilidade deste arquivo: fornece ícones SVG decorativos acessíveis para redes sociais.
+
+// InstagramIcon: Renderiza o ícone SVG do Instagram.
 export function InstagramIcon() {
   return (
     <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none">
@@ -8,6 +12,7 @@ export function InstagramIcon() {
   );
 }
 
+// WhatsappIcon: Renderiza o ícone SVG do WhatsApp.
 export function WhatsappIcon() {
   return (
     <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none">
@@ -25,6 +30,7 @@ export function WhatsappIcon() {
   );
 }
 
+// FacebookIcon: Renderiza o ícone SVG do Facebook.
 export function FacebookIcon() {
   return (
     <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">

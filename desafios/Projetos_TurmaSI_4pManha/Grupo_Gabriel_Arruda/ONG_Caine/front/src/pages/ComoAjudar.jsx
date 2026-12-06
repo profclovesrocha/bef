@@ -1,12 +1,17 @@
+// Responsabilidade da pasta: define as telas acessadas pelas rotas da aplicação.
+// Responsabilidade deste arquivo: apresenta formas de apoiar a ONG, incluindo doação Pix e contato.
+
 import PixDonationCard from '../components/PixDonationCard';
 import { ROUTES } from '../config/siteConfig';
 import { usePreferences } from '../hooks/usePreferences';
 import '../styles/como-ajudar.css';
 
+// Monta opções de contribuição com conteúdo localizado e ligações para as seções correspondentes.
 export default function ComoAjudar() {
   const { t } = usePreferences();
   const copy = t.comoAjudar;
 
+// Desloca a página até a seção solicitada, sem animação quando o usuário reduz movimentos.
   const scrollToSection = (id) => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     document.getElementById(id)?.scrollIntoView({

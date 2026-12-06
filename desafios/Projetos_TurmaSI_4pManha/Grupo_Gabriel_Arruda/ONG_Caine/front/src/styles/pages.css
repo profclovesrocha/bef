@@ -1,10 +1,15 @@
+/* Responsabilidade da pasta: define a aparência, responsividade e estados visuais. */
+/* Responsabilidade deste arquivo: define os estilos relacionados a pages. */
+
 /* Estilos compartilhados para páginas institucionais, Transparência e Equipe */
 
+/* Seletor .pg-hero: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-hero {
   background: var(--surface-hero);
   padding: clamp(44px, 6vw, 76px) 0;
 }
 
+/* Seletor .pg-title: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-title {
   margin-top: 16px;
   font-size: clamp(2rem, 3.8vw, 3rem);
@@ -14,6 +19,7 @@
   color: var(--heading);
 }
 
+/* Seletor .pg-lead: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-lead {
   margin-top: 20px;
   max-width: 680px;
@@ -22,14 +28,17 @@
   color: var(--text);
 }
 
+/* Seletor .pg-section: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-section {
   padding: clamp(44px, 5vw, 72px) 0;
 }
 
+/* Seletor .pg-section--soft: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-section--soft {
   background: var(--surface-alt);
 }
 
+/* Seletor .pg-grid: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -37,6 +46,7 @@
   margin-top: 32px;
 }
 
+/* Seletor .pg-card: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-card {
   background: var(--surface-card);
   border: 1px solid var(--border);
@@ -47,29 +57,34 @@
   gap: 12px;
 }
 
+/* Seletor .pg-card--soft: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-card--soft {
   background: var(--blue-soft);
   border-color: var(--border);
 }
 
 .pg-card h2,
+/* Seletor .pg-card h3: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-card h3 {
   font-size: 1.25rem;
   font-weight: 800;
   color: var(--heading);
 }
 
+/* Seletor .pg-card p: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-card p {
   line-height: 1.65;
   font-size: 0.96rem;
 }
 
+/* Seletor .pg-metric: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-metric {
   font-size: clamp(1.8rem, 3.2vw, 2.5rem);
   font-weight: 800;
   color: var(--heading);
 }
 
+/* Seletor .pg-actions: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-actions {
   margin-top: 28px;
   display: flex;
@@ -77,6 +92,7 @@
   gap: 14px;
 }
 
+/* Seletor .pg-table-wrap: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-table-wrap {
   margin-top: 20px;
   overflow-x: auto;
@@ -85,6 +101,7 @@
   background: var(--surface-card);
 }
 
+/* Seletor .pg-table: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-table {
   width: 100%;
   border-collapse: collapse;
@@ -94,18 +111,21 @@
 }
 
 .pg-table th,
+/* Seletor .pg-table td: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-table td {
   padding: 12px 16px;
   border-bottom: 1px solid var(--border);
   color: var(--text);
 }
 
+/* Seletor .pg-table th: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-table th {
   background: var(--surface-alt);
   color: var(--heading);
   font-weight: 700;
 }
 
+/* Seletor .pg-admin-form: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-admin-form {
   max-width: 480px;
   margin-top: 24px;
@@ -113,6 +133,7 @@
   gap: 14px;
 }
 
+/* Seletor .pg-admin-form label: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-admin-form label {
   display: flex;
   flex-direction: column;
@@ -121,6 +142,7 @@
   color: var(--heading);
 }
 
+/* Seletor .pg-admin-form input: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-admin-form input {
   padding: 12px 14px;
   border-radius: 12px;
@@ -131,18 +153,21 @@
   font-size: 0.95rem;
 }
 
+/* Seletor .pg-alert: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-alert {
   margin-top: 16px;
   font-weight: 700;
   color: var(--alert-text);
 }
 
+/* Seletor .pg-empty: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-empty {
   margin-top: 24px;
   color: var(--text-muted);
   font-weight: 600;
 }
 
+/* Seletor .pg-card__meta: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-card__meta {
   display: flex;
   flex-wrap: wrap;
@@ -151,12 +176,14 @@
   gap: 8px;
 }
 
+/* Seletor .pg-date: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-date {
   font-size: 0.85rem;
   color: var(--text-muted);
   font-weight: 600;
 }
 
+/* Seletor .pg-pub-img: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-pub-img {
   width: 100%;
   max-height: 220px;
@@ -165,11 +192,13 @@
   border: 1px solid var(--border);
 }
 
+/* Seletor .pg-pub-summary: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-pub-summary {
   font-weight: 700;
   color: var(--heading);
 }
 
+/* Seletor .pg-badge: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-badge {
   display: inline-flex;
   align-items: center;
@@ -180,21 +209,25 @@
   border: 1px solid var(--border);
 }
 
+/* Seletor .pg-badge--ok: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-badge--ok {
   background: var(--blue-soft);
   color: var(--success-text);
 }
 
+/* Seletor .pg-badge--warn: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-badge--warn {
   background: var(--pink-soft);
   color: var(--alert-text);
 }
 
+/* Seletor .pg-badge--muted: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-badge--muted {
   background: var(--surface-alt);
   color: var(--text-muted);
 }
 
+/* Seletor .pg-inline-actions: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-inline-actions {
   margin-top: 12px;
   display: flex;
@@ -202,12 +235,14 @@
   gap: 8px;
 }
 
+/* Seletor .btn--sm: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .btn--sm {
   min-height: 38px;
   padding: 0 16px;
   font-size: 0.85rem;
 }
 
+/* Seletor .pg-admin-panel: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-admin-panel {
   margin-top: 36px;
   padding: clamp(20px, 3vw, 30px);
@@ -216,16 +251,19 @@
   background: var(--surface-alt);
 }
 
+/* Seletor .pg-admin-panel h2: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-admin-panel h2 {
   color: var(--heading);
   font-size: 1.25rem;
   font-weight: 800;
 }
 
+/* Seletor .pg-admin-form--wide: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-admin-form--wide {
   max-width: 780px;
 }
 
+/* Seletor .pg-form-grid: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -233,6 +271,7 @@
 }
 
 .pg-admin-form select,
+/* Seletor .pg-admin-form textarea: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-admin-form textarea {
   padding: 12px 14px;
   border-radius: 12px;
@@ -243,6 +282,7 @@
   font-size: 0.95rem;
 }
 
+/* Seletor .pg-checkbox: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-checkbox {
   flex-direction: row !important;
   align-items: center;
@@ -250,11 +290,13 @@
   cursor: pointer;
 }
 
+/* Seletor .pg-checkbox input: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-checkbox input {
   width: 18px;
   height: 18px;
 }
 
+/* Seletor .pg-status-banner: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-status-banner {
   margin-top: 20px;
   padding: 14px 18px;
@@ -268,22 +310,26 @@
   font-size: 0.92rem;
 }
 
+/* Seletor .pg-status-banner--warn: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-status-banner--warn {
   background: var(--pink-soft);
   color: var(--alert-text);
 }
 
+/* Seletor .pg-status-banner--ok: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-status-banner--ok {
   background: var(--blue-soft);
   color: var(--heading);
 }
 
+/* Seletor .pg-status-meta: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-status-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
+/* Seletor .pg-tabs: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-tabs {
   margin-top: 24px;
   display: flex;
@@ -293,6 +339,7 @@
   padding-bottom: 10px;
 }
 
+/* Seletor .pg-tab: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-tab {
   min-height: 44px;
   padding: 0 18px;
@@ -306,21 +353,26 @@
   cursor: pointer;
 }
 
+/* Seletor .pg-tab[aria-selected='true']: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-tab[aria-selected='true'] {
   background: var(--btn-navy-bg);
   border-color: var(--btn-navy-bg);
   color: var(--white);
 }
 
+/* Seletor .pg-tabpanel: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
 .pg-tabpanel {
   margin-top: 20px;
 }
 
+/* @media (max-width: 600px): aplica estilos adaptativos para o contexto definido por esta regra. */
 @media (max-width: 600px) {
+/* Seletor .pg-actions .btn: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .pg-actions .btn {
     width: 100%;
   }
 
+/* Seletor .pg-grid: estiliza os elementos correspondentes, incluindo estados, tamanho, espaçamento ou aparência visual. */
   .pg-grid {
     grid-template-columns: 1fr;
   }
