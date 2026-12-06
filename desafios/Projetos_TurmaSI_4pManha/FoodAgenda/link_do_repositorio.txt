@@ -1,7 +1,3 @@
-https://github.com/Lukelsmon/projeto-alimentacao-com-chatbot.git
+- FoodAgenda
 
-Integrantes do grupo:
-- Lucas Correia
-- Cauã de Castro
-- João Victor Arruda
-- George Guilherme
+https://github.com/Lukelsmon/projeto-alimentacao-com-chatbot.git
